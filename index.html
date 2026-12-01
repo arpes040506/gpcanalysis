@@ -18,7 +18,6 @@
       background-color: #F8FAFC;
       color: #0F172A;
     }
-    /* Custom Scrollbar for Sidebar & Tables */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -33,13 +32,14 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 1;
-    }
     .drag-active {
       border-color: #0F766E !important;
       background-color: #F0FDFA !important;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -58,48 +58,42 @@
           GPC 분자량 분포 변환 & 논문용 그래프 생성기
           <span class="hidden md:inline-block text-[11px] font-medium bg-teal-800/80 text-teal-200 px-2 py-0.5 rounded-full border border-teal-600/50">SEC / MWD Studio</span>
         </h1>
-        <p class="text-xs text-slate-400">Retention Time → Molecular Weight ($M$, $dw/d\log M$) 자동 변환 · 다중 피크 오버레이 · 600 DPI 이미지 & Excel 출력</p>
+        <p class="text-xs text-slate-400">Retention Time → Molecular Weight (M, dw/dlogM) 변환 · 다중 시료 오버레이 · 고해상도 PNG / SVG / Excel 생성</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
-      <button id="btnLoadDemo" type="button" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-        YJ (P2VP) 데모 복원
-      </button>
-      <button id="btnHelpModal" type="button" class="text-xs font-medium bg-teal-700 hover:bg-teal-600 text-white px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+      <button id="btnHelpModal" type="button" class="text-xs font-medium bg-teal-700 hover:bg-teal-600 text-white px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
         </svg>
-        수식 및 사용법
+        변환 수식 및 사용 가이드
       </button>
     </div>
   </header>
 
   <!-- Toast Notification -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-    <div id="toastContent" class="bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5">
-      <span id="toastIcon" class="w-2 h-2 rounded-full bg-teal-400"></span>
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-300">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-teal-400 shrink-0"></span>
       <span id="toastMsg">처리되었습니다.</span>
     </div>
   </div>
 
-  <!-- Main Content Layout -->
+  <!-- Main Workspace Layout -->
   <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
     <!-- Left Control Sidebar -->
-    <aside class="w-full lg:w-[410px] xl:w-[440px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 lg:h-[calc(100vh-60px)] lg:overflow-y-auto p-4 space-y-4 shrink-0">
+    <aside class="w-full lg:w-[420px] xl:w-[450px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 lg:h-[calc(100vh-60px)] lg:overflow-y-auto p-4 space-y-4 shrink-0">
 
       <!-- SECTION 1: File Upload & Sample List -->
-      <section class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+      <section class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
             <span class="w-5 h-5 rounded-md bg-teal-700 text-white text-xs flex items-center justify-center font-bold">1</span>
-            GPC 데이터 파일 및 시료 목록
+            GPC 원본 데이터 업로드
           </h2>
-          <button id="btnClearSamples" type="button" class="text-[11px] text-rose-600 hover:text-rose-700 font-medium hover:underline">전체 비우기</button>
+          <button id="btnClearSamples" type="button" disabled class="text-[11px] text-rose-600 hover:text-rose-700 font-medium hover:underline">전체 비우기</button>
         </div>
 
         <!-- Drag & Drop Zone -->
@@ -112,51 +106,96 @@
               </svg>
             </div>
             <p class="text-xs font-semibold text-slate-700">클릭하거나 GPC 파일을 이곳에 끌어다 놓으세요</p>
-            <p class="text-[11px] text-slate-400">Clarity <code class="bg-slate-100 px-1 rounded">.txt</code>, <code class="bg-slate-100 px-1 rounded">.csv</code>, <code class="bg-slate-100 px-1 rounded">.xlsx</code> 다중 파일 오버레이 지원</p>
+            <p class="text-[11px] text-slate-400">Clarity <code class="bg-slate-100 px-1 rounded">.txt</code>, <code class="bg-slate-100 px-1 rounded">.csv</code>, <code class="bg-slate-100 px-1 rounded">.xlsx</code> (한글 인코딩 자동 인식 · 다중 오버레이)</p>
           </div>
         </div>
 
         <!-- Loaded Samples List -->
-        <div id="sampleListContainer" class="space-y-2 max-h-48 overflow-y-auto pr-0.5">
-          <!-- Populated dynamically -->
+        <div id="sampleListContainer" class="space-y-2 max-h-52 overflow-y-auto pr-0.5">
+          <!-- Empty initially -->
         </div>
       </section>
 
-      <!-- SECTION 2: Calibration Curve -->
-      <section class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+      <!-- SECTION 2: Analysis Window, Integration & Baseline -->
+      <section class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
             <span class="w-5 h-5 rounded-md bg-teal-700 text-white text-xs flex items-center justify-center font-bold">2</span>
-            검량선 설정 (PS / PMMA / PEG)
+            분석 구간 및 베이스라인 보정
+          </h2>
+          <button id="btnAutoFullWindow" type="button" disabled class="text-[11px] bg-white hover:bg-slate-100 text-teal-800 border border-slate-300 px-2 py-0.5 rounded-md font-medium transition">
+            데이터 전체 구간 적용
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">분석 시작 (min)</label>
+            <input id="winStart" type="number" step="0.1" value="10.0" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">분석 종료 (min)</label>
+            <input id="winEnd" type="number" step="0.1" value="18.0" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-0.5">적분 구간 시작 ~ 종료 (min, 비워두면 분석 구간과 동일)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="peakStart" type="number" step="0.05" placeholder="시작 (분석 시작과 동일)" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <input id="peakEnd" type="number" step="0.05" placeholder="종료 (분석 종료와 동일)" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-0.5">베이스라인 보정 방식</label>
+          <select id="baselineMode" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="linear" selected>직선 베이스라인 (양 끝점 연결)</option>
+            <option value="min_zero">최솟값 기준 보정 (Min = 0)</option>
+            <option value="none">베이스라인 보정 안 함 (Raw)</option>
+          </select>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-0.5">
+          <input id="chkClipZero" type="checkbox" checked class="accent-teal-700 rounded" />
+          <span>베이스라인 이하 음수 노이즈 0으로 클리핑</span>
+        </label>
+      </section>
+
+      <!-- SECTION 3: Calibration Curve & Standard Fitting -->
+      <section class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-teal-700 text-white text-xs flex items-center justify-center font-bold">3</span>
+            고분자 검량선 (Calibration)
           </h2>
           <span class="text-[11px] text-slate-500 font-mono">log₁₀M = f(t)</span>
         </div>
 
-        <!-- Calibration Mode Tabs -->
+        <!-- Calibration Tabs -->
         <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-lg text-xs font-semibold">
-          <button id="tabBtnEq" type="button" class="py-1.5 rounded-md bg-white text-teal-800 shadow-sm transition">수식 계수 직접 입력</button>
+          <button id="tabBtnEq" type="button" class="py-1.5 rounded-md bg-white text-teal-800 shadow-sm transition">검량선 계수 입력</button>
           <button id="tabBtnFit" type="button" class="py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">표준시료(Std) 피팅</button>
         </div>
 
-        <!-- Preset Selector & Save -->
-        <div class="flex items-center gap-1.5">
-          <select id="presetSelect" class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600">
-            <!-- Populated dynamically -->
-          </select>
-          <button id="btnSavePreset" type="button" title="현재 계수를 프리셋으로 저장" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium px-2.5 py-1.5 rounded-lg shrink-0 transition">저장</button>
-          <button id="btnDeletePreset" type="button" title="선택한 사용자 프리셋 삭제" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium px-2 py-1.5 rounded-lg shrink-0 transition">삭제</button>
-        </div>
-
-        <!--Preset Save Inline Input (Hidden by default) -->
-        <div id="presetSaveRow" class="hidden flex items-center gap-1.5 bg-teal-50/70 p-2 rounded-lg border border-teal-200">
-          <input id="presetNameInput" type="text" placeholder="프리셋 이름 (예: THF PS 2xMixed-C)" class="flex-1 text-xs bg-white border border-slate-300 rounded-md px-2 py-1 focus:outline-none focus:border-teal-600" />
-          <button id="btnConfirmPresetSave" type="button" class="text-xs bg-teal-700 text-white px-2.5 py-1 rounded-md font-medium hover:bg-teal-800">확인</button>
-          <button id="btnCancelPresetSave" type="button" class="text-xs text-slate-500 px-1.5 py-1 hover:text-slate-700">취소</button>
-        </div>
-
-        <!-- TAB 1: Polynomial Coefficients -->
+        <!-- TAB 1: Polynomial Coefficients & localStorage Presets -->
         <div id="calTabEquation" class="space-y-2.5">
-          <div class="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
+          <!-- Preset Controls -->
+          <div class="flex items-center gap-1.5">
+            <select id="presetSelect" class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <!-- Populated dynamically -->
+            </select>
+            <button id="btnSavePreset" type="button" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium px-2.5 py-1.5 rounded-lg shrink-0 transition">저장</button>
+            <button id="btnDeletePreset" type="button" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium px-2 py-1.5 rounded-lg shrink-0 transition">삭제</button>
+          </div>
+
+          <div id="presetSaveRow" class="hidden flex items-center gap-1.5 bg-teal-50/70 p-2 rounded-lg border border-teal-200">
+            <input id="presetNameInput" type="text" placeholder="프리셋 이름 (예: THF PS Mixed-C)" class="flex-1 text-xs bg-white border border-slate-300 rounded-md px-2 py-1 focus:outline-none focus:border-teal-600" />
+            <button id="btnConfirmPresetSave" type="button" class="text-xs bg-teal-700 text-white px-2.5 py-1 rounded-md font-medium hover:bg-teal-800">확인</button>
+            <button id="btnCancelPresetSave" type="button" class="text-xs text-slate-500 px-1.5 py-1 hover:text-slate-700">취소</button>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-lg p-2 text-center">
             <p class="text-xs font-mono text-slate-700">
               log<sub>10</sub>(M) = <span class="font-bold text-teal-700">C₀</span> + <span class="font-bold text-teal-700">C₁</span>·t + <span class="font-bold text-teal-700">C₂</span>·t² + <span class="font-bold text-teal-700">C₃</span>·t³
             </p>
@@ -168,7 +207,7 @@
               <input id="calC0" type="number" step="any" value="11.00" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">1차 기울기 C₁ (t)</label>
+              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">1차 계수 C₁ (t)</label>
               <input id="calC1" type="number" step="any" value="-0.450" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
             </div>
             <div>
@@ -181,9 +220,9 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
             <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">표준시료 종류 표기</label>
+              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">표준시료 기준명</label>
               <input id="calStdName" type="text" value="PS" placeholder="PS, PMMA, PEG 등" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
             </div>
             <div>
@@ -193,14 +232,18 @@
           </div>
         </div>
 
-        <!-- TAB 2: Standard Peak Fitting -->
+        <!-- TAB 2: Standard Fitting (Clean Empty Rows + Paste Box) -->
         <div id="calTabFitting" class="hidden space-y-2.5">
           <div class="flex items-center justify-between text-xs">
-            <label class="font-medium text-slate-700">회귀 차수:</label>
-            <div class="flex items-center gap-3">
+            <span class="font-medium text-slate-700">다항식 차수:</span>
+            <div class="flex items-center gap-2.5">
               <label class="flex items-center gap-1 cursor-pointer">
                 <input type="radio" name="fitOrder" value="1" checked class="accent-teal-700" />
-                <span>1차 선형</span>
+                <span>1차 직선</span>
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="fitOrder" value="2" class="accent-teal-700" />
+                <span>2차</span>
               </label>
               <label class="flex items-center gap-1 cursor-pointer">
                 <input type="radio" name="fitOrder" value="3" class="accent-teal-700" />
@@ -209,83 +252,53 @@
             </div>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <!-- Excel Paste Area -->
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">엑셀에서 복사한 (RT, Mp) 붙여넣기 (선택)</label>
+            <div class="flex gap-1.5">
+              <textarea id="stdPasteArea" rows="2" placeholder="예: 12.45   120000&#10;    14.80   25000" class="flex-1 text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+              <button id="btnParseStdPaste" type="button" class="text-xs bg-slate-800 hover:bg-slate-900 text-white px-2.5 rounded-lg font-medium shrink-0 transition">표에 반영</button>
+            </div>
+          </div>
+
+          <!-- Clean Standard Rows Table -->
+          <div class="bg-white border border-slate-200 rounded-lg overflow-hidden max-h-48 overflow-y-auto">
             <table class="w-full text-xs">
-              <thead class="bg-slate-100 text-slate-600 border-b border-slate-200">
+              <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 sticky top-0">
                 <tr>
-                  <th class="py-1.5 px-2 text-left font-semibold">RT (min)</th>
+                  <th class="py-1.5 px-2 text-left font-semibold">Retention Time (min)</th>
                   <th class="py-1.5 px-2 text-left font-semibold">Mp (g/mol)</th>
-                  <th class="py-1.5 px-2 text-center font-semibold w-10">삭제</th>
+                  <th class="py-1.5 px-2 text-center font-semibold w-9">삭제</th>
                 </tr>
               </thead>
               <tbody id="stdTableBody" class="divide-y divide-slate-100">
-                <!-- Populated dynamically -->
+                <!-- Populated with empty input rows -->
               </tbody>
             </table>
           </div>
 
-          <div class="flex items-center justify-between gap-2">
-            <button id="btnAddStdRow" type="button" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg font-medium transition">+ 포인트 추가</button>
-            <button id="btnApplyFit" type="button" class="flex-1 text-xs bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg font-semibold shadow-sm transition">회귀 피팅 & 검량선 적용</button>
+          <div class="flex items-center gap-1.5">
+            <button id="btnAddStdRow" type="button" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-lg font-medium transition">+ 행 추가</button>
+            <button id="btnCalcFit" type="button" class="flex-1 text-xs bg-slate-800 hover:bg-slate-900 text-white px-2.5 py-1.5 rounded-lg font-semibold transition">회귀식 계산</button>
+            <button id="btnApplyFitToCal" type="button" disabled class="flex-1 text-xs bg-teal-700 hover:bg-teal-800 text-white px-2.5 py-1.5 rounded-lg font-semibold shadow-sm transition">검량선에 적용</button>
           </div>
-          <div id="fitResultInfo" class="text-[11px] font-mono text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-1.5">
-            표준시료 RT와 Mp를 입력 후 피팅 버튼을 누르세요.
+
+          <div id="fitResultInfo" class="text-[11px] font-mono text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-2 leading-relaxed">
+            표준시료의 (머무름 시간, Mp) 쌍을 입력한 후 [회귀식 계산]을 눌러주세요.
           </div>
         </div>
       </section>
 
-      <!-- SECTION 3: Time Window & Baseline -->
-      <section class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
-        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-          <span class="w-5 h-5 rounded-md bg-teal-700 text-white text-xs flex items-center justify-center font-bold">3</span>
-          분석 구간 및 베이스라인 보정
-        </h2>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">베이스라인 시작 (min)</label>
-            <input id="winStart" type="number" step="0.1" value="10.0" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-600 mb-0.5">베이스라인 종료 (min)</label>
-            <input id="winEnd" type="number" step="0.1" value="18.0" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-          </div>
-        </div>
-
-        <div class="space-y-2 pt-0.5">
-          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <input id="chkSamePeakWin" type="checkbox" checked class="accent-teal-700 rounded" />
-            <span>분자량 적분 구간을 베이스라인 구간과 동일하게 사용</span>
-          </label>
-
-          <div id="separatePeakWinBox" class="hidden grid grid-cols-2 gap-2 pl-4 border-l-2 border-teal-500">
-            <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">피크 적분 시작 (min)</label>
-              <input id="peakStart" type="number" step="0.05" value="13.5" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">피크 적분 종료 (min)</label>
-              <input id="peakEnd" type="number" step="0.05" value="17.5" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-            </div>
-          </div>
-
-          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <input id="chkClipZero" type="checkbox" checked class="accent-teal-700 rounded" />
-            <span>음수 노이즈 클리핑 적용 (보정 신호 &lt; 0 이면 0 처리)</span>
-          </label>
-        </div>
-      </section>
-
-      <!-- SECTION 4: Axis & Publication Aesthetics -->
-      <section class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-3">
+      <!-- SECTION 4: Publication Axis Switching & Journal Styling -->
+      <section class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-3">
         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
           <span class="w-5 h-5 rounded-md bg-teal-700 text-white text-xs flex items-center justify-center font-bold">4</span>
-          논문용 X·Y축 전환 및 스타일
+          논문용 X·Y축 전환 및 그래프 스타일
         </h2>
 
         <div class="space-y-2">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">X축 (가로축) 선택</label>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">X축 (가로축) 종류</label>
             <select id="xAxisMode" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-teal-600">
               <option value="mw_log" selected>Molecular Weight, M (g/mol) [Log Scale]</option>
               <option value="log_mw">log₁₀(M)</option>
@@ -295,66 +308,73 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Y축 (세로축) 선택</label>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Y축 (세로축) 종류</label>
             <select id="yAxisMode" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-teal-600">
               <option value="norm_dwdlogm" selected>Normalized dw/d(log M) [Max = 1]</option>
               <option value="area_dwdlogm">Area-Normalized dw/d(log M) [Area = 1]</option>
-              <option value="norm_int">Normalized Intensity (a.u.) [Max = 1]</option>
-              <option value="corr_ri">Baseline-Corrected Signal (μRIU)</option>
-              <option value="raw_ri">Raw Signal + Baseline Preview (μRIU)</option>
+              <option value="norm_int">Normalized Intensity [Max = 1]</option>
+              <option value="corr_ri">Corrected Signal Intensity</option>
+              <option value="raw_ri">Raw Signal Intensity</option>
             </select>
           </div>
         </div>
 
-        <!-- Custom Axis Range -->
-        <div class="pt-1 border-t border-slate-200 space-y-2">
+        <!-- Axis Min/Max & Direction -->
+        <div class="pt-2 border-t border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-700">X축 표시 범위 (비워두면 자동)</span>
-            <label class="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+            <span class="text-[11px] font-semibold text-slate-700">축 표시 범위 (비워두면 자동)</span>
+            <label class="flex items-center gap-1 text-[11px] text-slate-700 cursor-pointer">
               <input id="chkReverseX" type="checkbox" class="accent-teal-700 rounded" />
-              <span>X축 좌우 반전</span>
+              <span>X축 방향 반전 (고분자량 좌측)</span>
             </label>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input id="xMinInput" type="number" step="any" placeholder="X 최솟값 (Auto)" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
             <input id="xMaxInput" type="number" step="any" placeholder="X 최댓값 (Auto)" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
           </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="yMinInput" type="number" step="any" placeholder="Y 최솟값 (Auto)" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <input id="yMaxInput" type="number" step="any" placeholder="Y 최댓값 (Auto)" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
         </div>
 
-        <!-- Styling Sliders & Toggles -->
-        <div class="pt-1 border-t border-slate-200 space-y-2.5">
-          <div class="grid grid-cols-2 gap-3">
+        <!-- Typography, Thickness & Legend -->
+        <div class="pt-2 border-t border-slate-200 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
-                <span>선 굵기</span>
-                <span id="lblLineWidth" class="font-mono">2.2 pt</span>
-              </div>
-              <input id="rngLineWidth" type="range" min="1" max="5" step="0.2" value="2.2" class="w-full accent-teal-700" />
+              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">저널 폰트 (Font)</label>
+              <select id="selFontFamily" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5">
+                <option value="Arial, Helvetica, sans-serif" selected>Arial</option>
+                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+                <option value="'Inter', 'Noto Sans KR', sans-serif">Pretendard / Noto Sans KR</option>
+              </select>
             </div>
             <div>
-              <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
-                <span>내부 채우기 투명도</span>
-                <span id="lblFillAlpha" class="font-mono">12%</span>
-              </div>
-              <input id="rngFillAlpha" type="range" min="0" max="0.5" step="0.02" value="0.12" class="w-full accent-teal-700" />
+              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">글자 크기</label>
+              <select id="selFontSize" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5">
+                <option value="12">작게 (12 pt)</option>
+                <option value="14" selected>표준 논문용 (14 pt)</option>
+                <option value="16">발표/슬라이드용 (16 pt)</option>
+                <option value="18">크게 (18 pt)</option>
+              </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-3 items-center">
             <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-0.5">폰트 크기</label>
-              <select id="selFontSize" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5">
-                <option value="12">작게 (12 px)</option>
-                <option value="14" selected>표준 논문용 (14 px)</option>
-                <option value="16">발표/슬라이드용 (16 px)</option>
-                <option value="18">크게 (18 px)</option>
-              </select>
+              <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
+                <span>곡선 굵기</span>
+                <span id="lblLineWidth" class="font-mono">2.2 pt</span>
+              </div>
+              <input id="rngLineWidth" type="range" min="1.0" max="5.0" step="0.2" value="2.2" class="w-full accent-teal-700" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-600 mb-0.5">범례(Legend) 위치</label>
               <select id="selLegendPos" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5">
                 <option value="top-right" selected>우측 상단</option>
                 <option value="top-left">좌측 상단</option>
+                <option value="mid-right">우측 중단</option>
                 <option value="none">숨김</option>
               </select>
             </div>
@@ -363,24 +383,24 @@
           <div class="grid grid-cols-1 gap-1.5 pt-0.5">
             <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
               <input id="chkShowGrid" type="checkbox" checked class="accent-teal-700 rounded" />
-              <span>보조 격자선 (Gridlines) 표시</span>
+              <span>보조 격자선 (Grid) 표시</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="chkAreaFill" type="checkbox" checked class="accent-teal-700 rounded" />
+              <span>피크 내부 반투명 음영 채우기 (Area Shading)</span>
             </label>
             <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
               <input id="chkShowMnMwLines" type="checkbox" checked class="accent-teal-700 rounded" />
-              <span>수평균($M_n$) · 중량평균($M_w$) 수직 지시선 표시</span>
-            </label>
-            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-              <input id="chkShowInfoBox" type="checkbox" checked class="accent-teal-700 rounded" />
-              <span>검량선 및 대표 분자량($M_p$, PDI) 요약 박스 표시</span>
+              <span>M<sub>n</sub> / M<sub>w</sub> 평균 분자량 수직 지시선 표시</span>
             </label>
           </div>
 
-          <!-- Custom Labels -->
-          <div class="space-y-1.5 pt-1 border-t border-slate-200">
-            <input id="customTitle" type="text" placeholder="그래프 제목 (비워두면 깔끔한 무제목 논문 스타일)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <!-- Custom Axis Titles -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-200">
+            <label class="block text-[11px] font-semibold text-slate-700">축 제목 직접 편집 (비워두면 표준 영문 라벨 자동 적용)</label>
             <div class="grid grid-cols-2 gap-2">
-              <input id="customXLabel" type="text" placeholder="X축 제목 직접 수정 (선택)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
-              <input id="customYLabel" type="text" placeholder="Y축 제목 직접 수정 (선택)" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              <input id="customXLabel" type="text" placeholder="X축 라벨 사용자 지정" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              <input id="customYLabel" type="text" placeholder="Y축 라벨 사용자 지정" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600" />
             </div>
           </div>
         </div>
@@ -390,70 +410,100 @@
     <!-- Right Main Workspace -->
     <section class="flex-1 lg:h-[calc(100vh-60px)] lg:overflow-y-auto p-4 sm:p-6 space-y-5">
 
-      <!-- Export Toolbar Card -->
+      <!-- One-Click Export Bar -->
       <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-teal-500"></span>
-          <span class="text-xs sm:text-sm font-bold text-slate-800">결과물 원클릭 내보내기</span>
-          <span id="activeAxisBadge" class="hidden sm:inline-block text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">X: M (Log) | Y: Normalized dw/d(log M)</span>
+          <span id="statusDot" class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">변환 그래프 및 엑셀 내보내기</span>
+          <span id="activeAxisBadge" class="hidden sm:inline-block text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">파일 대기 중</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnExportPNG300" type="button" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btnExportPNG300" type="button" disabled class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
             <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             PNG 저장 (300 DPI)
           </button>
-          <button id="btnExportPNG600" type="button" class="text-xs font-semibold bg-slate-900 hover:bg-black text-white px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btnExportPNG600" type="button" disabled class="text-xs font-semibold bg-slate-900 hover:bg-black text-white px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
             <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
             </svg>
-            초고화질 PNG (600 DPI)
+            PNG 저장 (600 DPI)
           </button>
-          <button id="btnExportSVG" type="button" class="text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btnExportSVG" type="button" disabled class="text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
             <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
             </svg>
-            벡터 SVG (일러스트용)
+            SVG 벡터 저장
           </button>
-          <button id="btnExportExcel" type="button" class="text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btnExportExcel" type="button" disabled class="text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
             <svg class="w-4 h-4 text-teal-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            변환 엑셀 (.xlsx) 다운로드
-          </button>
-          <button id="btnExportCSV" type="button" class="text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl shadow-sm transition">
-            CSV 저장
+            변환 엑셀(.xlsx) 다운로드
           </button>
         </div>
       </div>
 
-      <!-- Interactive Publication Graph Card -->
+      <!-- Main Chart Workspace Card -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
-        <div class="relative w-full flex items-center justify-center bg-white rounded-xl overflow-hidden" id="chartWrapper">
-          <!-- Crisp Publication SVG Renderer -->
-          <svg id="gpcSvg" viewBox="0 0 920 540" class="w-full h-auto max-h-[600px] select-none" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="workspaceDropArea" class="relative w-full min-h-[420px] sm:min-h-[500px] flex items-center justify-center bg-white rounded-xl overflow-hidden transition">
 
-          <!-- Floating Crosshair Readout -->
-          <div id="hoverTooltip" class="hidden pointer-events-none absolute top-3 right-3 bg-slate-900/90 text-white text-[11px] font-mono px-3 py-1.5 rounded-lg shadow-md">
-            RT: - | M: -
+          <!-- Centered Empty State Guide (Shown when samples.length === 0) -->
+          <div id="emptyStateGuide" class="w-full max-w-lg mx-auto text-center py-12 px-6 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/70 space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-600/10 text-teal-700 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">GPC 원본 데이터 파일을 업로드해 주세요</h3>
+              <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Clarity 등에서 추출한 <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-700">.txt</code>,
+                <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-700">.csv</code>,
+                <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-slate-700">.xlsx</code> 파일을
+                이 영역에 끌어다 놓거나 아래 버튼으로 선택하면 즉시 분자량 분포(<span class="font-mono">dw/dlogM</span>) 그래프와 평균 분자량이 계산됩니다.
+              </p>
+            </div>
+            <div class="pt-1">
+              <button id="btnEmptySelectFile" type="button" class="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                내 컴퓨터에서 GPC 파일 선택하기
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3 text-[11px] text-slate-500 border-t border-slate-200/80">
+              <div>• 한글 인코딩 자동 판별</div>
+              <div>• 다중 시료 겹쳐 그리기</div>
+              <div>• 600 DPI PNG / SVG / XLSX</div>
+            </div>
           </div>
+
+          <!-- High-DPI HTML5 Canvas Chart (Shown when samples exist) -->
+          <div id="canvasContainer" class="hidden relative w-full">
+            <canvas id="gpcCanvas" class="w-full block cursor-crosshair"></canvas>
+            <!-- Hover Crosshair Tooltip -->
+            <div id="hoverTooltip" class="hidden pointer-events-none absolute top-3 right-3 bg-slate-900/92 text-white text-[11px] font-mono px-3 py-2 rounded-lg shadow-lg leading-relaxed border border-slate-700">
+            </div>
+          </div>
+
         </div>
       </div>
 
-      <!-- Molecular Weight Summary Table Card -->
+      <!-- Polymer Averages Summary Table Card -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-800">산출된 상대 분자량 및 다분산 지수 (MWD Summary)</h3>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">산출된 상대 분자량 및 다분산 지수 요약 (MWD Summary)</h3>
             <p id="calEquationSummaryText" class="text-xs text-slate-500 font-mono mt-0.5">적용 검량선: log₁₀M = 11.00 - 0.450·t (PS 기준)</p>
           </div>
-          <button id="btnCopyTable" type="button" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 transition flex items-center gap-1.5">
+          <button id="btnCopyTable" type="button" disabled class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
-            요약표 클립보드 복사
+            표 복사
           </button>
         </div>
 
@@ -468,11 +518,12 @@
                 <th class="py-2.5 px-3 text-right">중량평균 M<sub>w</sub> (g/mol)</th>
                 <th class="py-2.5 px-3 text-right">Z-평균 M<sub>z</sub> (g/mol)</th>
                 <th class="py-2.5 px-3 text-right">PDI (M<sub>w</sub>/M<sub>n</sub>)</th>
-                <th class="py-2.5 px-3 text-right">피크 높이 (μRIU)</th>
               </tr>
             </thead>
             <tbody id="metricsTableBody" class="divide-y divide-slate-100 font-mono text-xs">
-              <!-- Populated dynamically -->
+              <tr>
+                <td colspan="7" class="py-6 text-center text-slate-400 font-sans">업로드된 시료가 없습니다. 파일을 추가하면 M<sub>p</sub>, M<sub>n</sub>, M<sub>w</sub>, M<sub>z</sub>, PDI가 자동 산출됩니다.</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -482,10 +533,10 @@
   </main>
 
   <!-- Help & Formula Modal -->
-  <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="helpModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 class="text-base font-bold text-slate-900">GPC 분자량 분포 변환 원리 및 사용 안내</h3>
+        <h3 class="text-base font-bold text-slate-900">GPC 분자량 분포 변환 수식 및 사용법</h3>
         <button id="btnCloseHelp" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -493,40 +544,36 @@
         </button>
       </div>
       <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-          <p class="font-bold text-slate-900">1. X축 분자량 변환 ($t \rightarrow M$)</p>
-          <p>다항식 검량선 $\log_{10} M(t) = C_0 + C_1 t + C_2 t^2 + C_3 t^3$ 에 머무름 시간 $t$를 대입하여 $M(t) = 10^{\log_{10} M(t)}$ 를 계산합니다.</p>
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+          <p class="font-bold text-slate-900">1. 분자량 축 변환 (X-Axis Conversion)</p>
+          <p>다항식 검량선 <span class="font-mono">log₁₀M(t) = C₀ + C₁t + C₂t² + C₃t³</span> 에 머무름 시간 <span class="font-mono">t</span>를 대입하여 각 슬라이스의 분자량 <span class="font-mono">M(t) = 10^(log₁₀M)</span> 을 산출합니다.</p>
         </div>
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-          <p class="font-bold text-slate-900">2. Y축 미분 중량 분포 변환 ($h(t) \rightarrow dw/d\log M$)</p>
-          <p>검출기 베이스라인 보정 신호 $h(t)$는 시간당 용리되는 농도($dw/dt$)에 비례하므로, 미분 연쇄 법칙에 따라 검량선 기울기의 절댓값 $|f'(t)| = |C_1 + 2C_2 t + 3C_3 t^2|$ 로 나누어 변환합니다:</p>
-          <p class="font-mono text-xs bg-white p-2 rounded border border-slate-200 text-teal-800">dw / d(log₁₀M) ∝ h(t) / |d(log₁₀M)/dt|</p>
-          <p>이후 논문 비교 목적에 맞게 <strong>최댓값 정규화(Max = 1)</strong> 또는 <strong>전체 적분 면적 정규화(Area = 1)</strong>를 선택할 수 있습니다.</p>
+          <p class="font-bold text-slate-900">2. 미분 분자량 분포 변환 (dw / dlog₁₀M)</p>
+          <p>베이스라인이 보정된 신호 <span class="font-mono">h_corr(t)</span>에 검량선 기울기 크기 <span class="font-mono">|d(log₁₀M)/dt| = |C₁ + 2C₂t + 3C₃t²|</span> 보정을 적용합니다:</p>
+          <p class="font-mono text-xs bg-white p-2 rounded border border-slate-200 text-teal-800">dw/d(log₁₀M) = h_corr(t) / |d(log₁₀M)/dt|</p>
+          <p>• <strong>Normalized [Max = 1]:</strong> 피크 정점이 1.0이 되도록 정규화 (다중 시료 피크 이동 비교에 최적)<br/>
+             • <strong>Area-Normalized [Area = 1]:</strong> 사다리꼴 수치 적분을 통해 <span class="font-mono">|∫ (dw/dlog₁₀M) d(log₁₀M)| = 1</span> 이 되도록 면적 정규화</p>
         </div>
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-          <p class="font-bold text-slate-900">3. 평균 분자량($M_n, M_w, M_z$) 및 PDI 산출</p>
-          <p>지정된 적분 구간 내 각 슬라이스 중량 분율 $w_i = h(t_i)\Delta t_i$ 에 대하여 아래 표준 정의식으로 계산합니다:</p>
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+          <p class="font-bold text-slate-900">3. 평균 분자량 및 다분산 지수 (Polymer Averages)</p>
           <ul class="list-disc pl-5 font-mono text-xs space-y-1 text-slate-800">
-            <li>M<sub>n</sub> = ∑ w<sub>i</sub> / ∑ (w<sub>i</sub> / M<sub>i</sub>)</li>
-            <li>M<sub>w</sub> = ∑ (w<sub>i</sub> · M<sub>i</sub>) / ∑ w<sub>i</sub></li>
-            <li>M<sub>z</sub> = ∑ (w<sub>i</sub> · M<sub>i</sub>²) / ∑ (w<sub>i</sub> · M<sub>i</sub>)</li>
+            <li>M<sub>n</sub> = ∑ h<sub>i</sub> / ∑ (h<sub>i</sub> / M<sub>i</sub>)</li>
+            <li>M<sub>w</sub> = ∑ (h<sub>i</sub> · M<sub>i</sub>) / ∑ h<sub>i</sub></li>
+            <li>M<sub>z</sub> = ∑ (h<sub>i</sub> · M<sub>i</sub>²) / ∑ (h<sub>i</sub> · M<sub>i</sub>)</li>
             <li>PDI (Đ) = M<sub>w</sub> / M<sub>n</sub></li>
           </ul>
-        </div>
-        <div class="bg-teal-50/70 p-3.5 rounded-xl border border-teal-200 space-y-1">
-          <p class="font-bold text-teal-900">팁: Origin / Illustrator 연동</p>
-          <p class="text-teal-800">• <strong>변환 엑셀(.xlsx)</strong>을 다운로드하면 모든 변환 열(`M`, `log10M`, `Normalized dw/dlogM`)이 시트별로 저장되어 Origin에 그대로 붙여넣을 수 있습니다.<br/>• <strong>벡터 SVG</strong>로 저장하면 Adobe Illustrator나 PowerPoint에서 그룹 해제 후 선·글자를 자유롭게 편집할 수 있습니다.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Application Logic -->
+  <!-- Application Script -->
   <script>
     (function () {
       'use strict';
 
-      // --- Color Palette for Multi-Sample Overlay ---
+      // --- Color Palette & Dash Styles ---
       const PALETTE = [
         '#0F766E', // Deep Teal
         '#1D4ED8', // Royal Blue
@@ -534,21 +581,35 @@
         '#7C3AED', // Violet
         '#D97706', // Amber
         '#059669', // Emerald
-        '#DB2777', // Pink
+        '#DB2777', // Magenta
         '#334155'  // Slate
       ];
 
-      // --- Default Built-in Presets ---
-      const DEFAULT_PRESETS = [
-        { id: 'ps_std_mixed', name: '보편적 PS 검량선 (2× Mixed-Bed, 1.0 mL/min)', c0: 11.00, c1: -0.450, c2: 0, c3: 0, std: 'PS', flow: 1.0, builtin: true },
-        { id: 'ps_3col_thf', name: 'THF PS 3-Column 직렬 (Styragel HR, 1.0 mL/min)', c0: 12.15, c1: -0.345, c2: 0, c3: 0, std: 'PS', flow: 1.0, builtin: true },
-        { id: 'pmma_dmf', name: 'DMF PMMA Mixed-C (0.8 mL/min 근사)', c0: 10.85, c1: -0.420, c2: 0, c3: 0, std: 'PMMA', flow: 0.8, builtin: true },
-        { id: 'peg_aq', name: '수계 PEG/PEO 검량선 (0.8 mL/min 근사)', c0: 10.40, c1: -0.410, c2: 0, c3: 0, std: 'PEG', flow: 0.8, builtin: true }
+      const DASH_MAP = {
+        solid: [],
+        dashed: [7, 5],
+        dashdot: [9, 4, 2.2, 4],
+        dotted: [2.2, 4]
+      };
+
+      const BUILTIN_PRESETS = [
+        { id: 'ps_default', name: '보편적 PS 검량선 (2× Mixed-Bed, 1.0 mL/min)', c0: 11.00, c1: -0.450, c2: 0, c3: 0, std: 'PS', flow: 1.0, builtin: true },
+        { id: 'ps_3col_thf', name: 'THF PS 3-Column 직렬 (1.0 mL/min)', c0: 12.15, c1: -0.345, c2: 0, c3: 0, std: 'PS', flow: 1.0, builtin: true },
+        { id: 'pmma_dmf', name: 'DMF PMMA Mixed-C (0.8 mL/min)', c0: 10.85, c1: -0.420, c2: 0, c3: 0, std: 'PMMA', flow: 0.8, builtin: true },
+        { id: 'peg_aq', name: '수계 PEG/PEO 검량선 (0.8 mL/min)', c0: 10.40, c1: -0.410, c2: 0, c3: 0, std: 'PEG', flow: 0.8, builtin: true }
       ];
 
-      // --- Application State ---
+      // --- Strictly Empty Initial State (NO Demo Files or Demo Standard Data) ---
       const state = {
-        samples: [],
+        samples: [], // Strictly empty on startup!
+        window: {
+          start: 10.0,
+          end: 18.0,
+          peakStart: null,
+          peakEnd: null,
+          baselineMode: 'linear',
+          clipZero: true
+        },
         cal: {
           c0: 11.00,
           c1: -0.450,
@@ -557,188 +618,150 @@
           stdName: 'PS',
           flowRate: 1.0
         },
-        stdPoints: [
-          { rt: 11.10, mp: 1000000 },
-          { rt: 12.65, mp: 200000 },
-          { rt: 14.00, mp: 50000 },
-          { rt: 15.11, mp: 16000 },
-          { rt: 16.45, mp: 4000 },
-          { rt: 17.55, mp: 1200 }
+        // Clean empty rows for Standard Fitting (no fake values)
+        stdRows: [
+          { rt: '', mp: '' },
+          { rt: '', mp: '' },
+          { rt: '', mp: '' },
+          { rt: '', mp: '' },
+          { rt: '', mp: '' }
         ],
-        window: {
-          start: 10.0,
-          end: 18.0,
-          samePeak: true,
-          peakStart: 13.5,
-          peakEnd: 17.5,
-          clipZero: true
-        },
+        lastFittedCoeffs: null,
         plot: {
           xAxis: 'mw_log',
           yAxis: 'norm_dwdlogm',
           xMin: null,
           xMax: null,
+          yMin: null,
+          yMax: null,
           reverseX: false,
-          lineWidth: 2.2,
-          fillAlpha: 0.12,
+          fontFamily: 'Arial, Helvetica, sans-serif',
           fontSize: 14,
+          lineWidth: 2.2,
           legendPos: 'top-right',
           showGrid: true,
+          areaFill: true,
           showMnMwLines: true,
-          showInfoBox: true,
-          customTitle: '',
           customXLabel: '',
           customYLabel: ''
         },
-        processed: [], // Computed slice arrays & summary metrics per sample
-        presets: []
+        processed: [],
+        presets: [],
+        hoverPos: null // { canvasX, canvasY } in logical coordinates
       };
 
-      // --- Toast Helper (No alert/confirm!) ---
+      const LOGICAL_W = 920;
+      const LOGICAL_H = 540;
+      let latestLayout = null;
+
+      // --- Toast Notification ---
       let toastTimer = null;
       function showToast(message, isError = false) {
         const box = document.getElementById('toastBox');
         const msg = document.getElementById('toastMsg');
         const icon = document.getElementById('toastIcon');
         msg.textContent = message;
-        icon.className = isError ? 'w-2.5 h-2.5 rounded-full bg-rose-500' : 'w-2.5 h-2.5 rounded-full bg-teal-400';
+        icon.className = isError
+          ? 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0'
+          : 'w-2.5 h-2.5 rounded-full bg-teal-400 shrink-0';
         box.classList.remove('hidden');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          box.classList.add('hidden');
-        }, 3200);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
       }
 
-      // --- Generate Realistic Preloaded YJ (P2VP) Sample ---
-      // Matches actual uploaded Clarity YJ_p2vp26-11-10 profile:
-      // Baseline ~5.570 uRIU at 10.0 min -> ~6.351 uRIU at 18.0 min,
-      // Peak RT = 15.105 min (raw 67.597 uRIU, net ~61.53 uRIU), with realistic P2VP tailing up to 17 min.
-      function createDemoSample() {
-        const rawPoints = [];
-        const dt = 1 / 60; // every 1 second (0.01667 min) for fast crisp demo (or 0.005 min around peak)
-        for (let i = 0; i <= 1825; i++) {
-          const t = +(i * 0.01).toFixed(4); // 0.00 to 18.25 min (1,826 points)
-          // Initial injection disturbance near 0-1.5 min + gradual baseline drift
-          let base = 4.95 + 0.062 * t;
-          if (t < 1.5) {
-            base += 3.2 * Math.exp(-Math.pow((t - 0.19) / 0.22, 2));
-          }
-          if (t >= 10.0) {
-            // Exact linear drift from 5.5703 at 10.0 min to 6.3512 at 18.0 min
-            base = 5.5703 + ((6.3512 - 5.5703) / 8.0) * (t - 10.0);
-          }
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
 
-          // Main asymmetric polymer peak centered at 15.105 min + P2VP column adsorption tailing
-          const tp = 15.105;
-          let peak = 0;
-          if (t > 13.0) {
-            // Slightly broader right side (low MW tail)
-            const sigma = t < tp ? 0.398 : 0.448;
-            const mainGauss = 59.65 * Math.exp(-0.5 * Math.pow((t - tp) / sigma, 2));
-            // Secondary subtle tailing component around 15.55 - 16.8 min
-            const tailComp = 4.15 * Math.exp(-0.5 * Math.pow((t - 15.68) / 0.58, 2))
-                           + 0.72 * Math.exp(-0.5 * Math.pow((t - 16.45) / 0.65, 2));
-            peak = mainGauss + tailComp;
-          }
-
-          // Tiny realistic detector micro-ripple
-          const ripple = 0.003 * Math.sin(t * 37.0);
-          rawPoints.push({ t, y: base + peak + ripple });
+      // --- Smart Korean Encoding & File Parsing ---
+      function decodeSmartKoreanBuffer(buffer) {
+        const uint8 = new Uint8Array(buffer);
+        // Check UTF-16 BOMs first
+        if (uint8.length >= 2 && uint8[0] === 0xFF && uint8[1] === 0xFE) {
+          return new TextDecoder('utf-16le').decode(buffer);
+        }
+        if (uint8.length >= 2 && uint8[0] === 0xFE && uint8[1] === 0xFF) {
+          return new TextDecoder('utf-16be').decode(buffer);
         }
 
-        return {
-          id: 'demo_yj_p2vp',
-          name: 'YJ (P2VP)',
-          fileName: 'YJ_p2vp26-11-10_002.txt',
-          color: PALETTE[0],
-          visible: true,
-          points: rawPoints
-        };
-      }
-
-      // --- File Decoding & Parsing (Clarity .txt, .csv, .tsv, .xlsx) ---
-      function decodeArrayBuffer(buffer) {
-        try {
-          const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
-          return utf8Decoder.decode(buffer);
-        } catch (e) {
+        const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+        if (utf8Text.includes('\uFFFD')) {
           try {
-            const euckrDecoder = new TextDecoder('euc-kr');
-            return euckrDecoder.decode(buffer);
-          } catch (e2) {
-            return new TextDecoder('utf-8').decode(buffer);
+            return new TextDecoder('euc-kr').decode(buffer);
+          } catch (e) {
+            return utf8Text;
           }
         }
+        return utf8Text;
       }
 
-      function parseTextChromatogram(text, fallbackName) {
+      function parseTextGPC(text, fallbackFileName) {
         const lines = text.split(/\r?\n/);
-        let sampleName = '';
-        const points = [];
+        let sampleIdFromHeader = '';
+        const rawPoints = [];
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i].trim();
           if (!line) continue;
 
-          // Extract SampleID from Clarity header if available
-          if (line.toLowerCase().startsWith('sampleid')) {
-            const parts = line.split(':');
-            if (parts.length > 1 && parts[1].trim()) {
-              sampleName = parts[1].trim();
-            }
+          // Extract Clarity SampleID if non-empty
+          if (/^sampleid\s*:/i.test(line)) {
+            const val = line.split(':').slice(1).join(':').trim();
+            if (val) sampleIdFromHeader = val;
             continue;
           }
 
-          // Split by tab, comma, or whitespace
-          const tokens = line.split(/[\t,;]+|\s{2,}/).map(s => s.trim()).filter(Boolean);
-          let cols = tokens;
-          if (cols.length < 2) {
-            cols = line.split(/\s+/).filter(Boolean);
-          }
-          if (cols.length >= 2) {
-            const t = parseFloat(cols[0]);
-            const y = parseFloat(cols[1]);
-            if (Number.isFinite(t) && Number.isFinite(y)) {
-              points.push({ t, y });
+          // Skip obvious metadata lines with letters before numbers
+          const parts = line.split(/[\t,;]+|\s+/).filter(Boolean);
+          if (parts.length >= 2) {
+            const c0 = Number(parts[0]);
+            const c1 = Number(parts[1]);
+            if (Number.isFinite(c0) && Number.isFinite(c1)) {
+              rawPoints.push({ t: c0, y: c1 });
             }
           }
         }
 
-        points.sort((a, b) => a.t - b.t);
-        const cleanBase = fallbackName.replace(/\.[^/.]+$/, '');
+        rawPoints.sort((a, b) => a.t - b.t);
+        const baseName = fallbackFileName.replace(/\.[^/.]+$/, '');
         return {
-          sampleName: sampleName || cleanBase,
-          points
+          name: sampleIdFromHeader || baseName,
+          points: rawPoints
         };
       }
 
-      function parseExcelBuffer(buffer, fileName) {
+      function parseExcelGPC(buffer, fileName) {
         if (typeof XLSX === 'undefined') {
-          throw new Error('엑셀 라이브러리를 불러오지 못했습니다. TXT 또는 CSV 파일을 사용해 주세요.');
+          throw new Error('SheetJS 라이브러리가 로드되지 않았습니다. 네트워크 연결을 확인하거나 TXT/CSV 파일을 사용해 주세요.');
         }
         const wb = XLSX.read(buffer, { type: 'array' });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: true });
-        const points = [];
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true });
+        const rawPoints = [];
+
         for (let r = 0; r < rows.length; r++) {
           const row = rows[r];
           if (!Array.isArray(row) || row.length < 2) continue;
-          const t = parseFloat(row[0]);
-          const y = parseFloat(row[1]);
+          const t = Number(row[0]);
+          const y = Number(row[1]);
           if (Number.isFinite(t) && Number.isFinite(y)) {
-            points.push({ t, y });
+            rawPoints.push({ t, y });
           }
         }
-        points.sort((a, b) => a.t - b.t);
+        rawPoints.sort((a, b) => a.t - b.t);
         return {
-          sampleName: fileName.replace(/\.[^/.]+$/, ''),
-          points
+          name: fileName.replace(/\.[^/.]+$/, ''),
+          points: rawPoints
         };
       }
 
       async function handleFilesUpload(fileList) {
         if (!fileList || fileList.length === 0) return;
-        let addedCount = 0;
+        let loaded = 0;
 
         for (let i = 0; i < fileList.length; i++) {
           const file = fileList[i];
@@ -747,73 +770,245 @@
             const ext = (file.name.split('.').pop() || '').toLowerCase();
             let parsed;
             if (ext === 'xlsx' || ext === 'xls') {
-              parsed = parseExcelBuffer(buffer, file.name);
+              parsed = parseExcelGPC(buffer, file.name);
             } else {
-              const text = decodeArrayBuffer(buffer);
-              parsed = parseTextChromatogram(text, file.name);
+              const decoded = decodeSmartKoreanBuffer(buffer);
+              parsed = parseTextGPC(decoded, file.name);
             }
 
-            if (!parsed.points || parsed.points.length < 10) {
-              showToast(`'${file.name}'에서 유효한 숫자(시간, 신호) 열을 찾지 못했습니다.`, true);
+            if (!parsed.points || parsed.points.length < 5) {
+              showToast(`'${file.name}'에서 유효한 [시간, 강도] 수치 데이터를 찾지 못했습니다.`, true);
               continue;
             }
 
-            // If only demo sample was present and untouched, keep or append cleanly
-            const colorIdx = state.samples.length % PALETTE.length;
+            const color = PALETTE[state.samples.length % PALETTE.length];
             state.samples.push({
               id: 'smp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-              name: parsed.sampleName,
+              name: parsed.name,
               fileName: file.name,
-              color: PALETTE[colorIdx],
+              color,
+              dash: 'solid',
               visible: true,
               points: parsed.points
             });
-            addedCount++;
+            loaded++;
           } catch (err) {
-            showToast(`파일 읽기 오류 (${file.name}): ${err.message}`, true);
+            showToast(`파일 파싱 오류 (${file.name}): ${err.message}`, true);
           }
         }
 
-        if (addedCount > 0) {
+        if (loaded > 0) {
+          // Check if current window [start, end] overlaps uploaded data; if completely out of range, auto-adjust
+          const allMinT = Math.min(...state.samples.map(s => s.points[0].t));
+          const allMaxT = Math.max(...state.samples.map(s => s.points[s.points.length - 1].t));
+          if (state.window.end <= allMinT || state.window.start >= allMaxT) {
+            state.window.start = +allMinT.toFixed(2);
+            state.window.end = +allMaxT.toFixed(2);
+            document.getElementById('winStart').value = state.window.start;
+            document.getElementById('winEnd').value = state.window.end;
+          }
+
           renderSampleList();
-          recalculateAndRender();
-          showToast(`${addedCount}개 GPC 데이터 파일을 불러왔습니다.`);
+          recalculateAll();
+          showToast(`${loaded}개의 GPC 데이터 파일을 성공적으로 불러왔습니다.`);
         }
       }
 
-      // --- Polynomial Regression for Standard Calibration Fitting ---
-      function solveLinearSystem(A, b) {
-        const n = b.length;
-        const M = A.map((row, i) => [...row, b[i]]);
-        for (let i = 0; i < n; i++) {
-          let maxRow = i;
-          for (let k = i + 1; k < n; k++) {
-            if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+      // --- Exact GPC Mathematical Conversion & Averages ---
+      function interpolateSignal(points, targetT) {
+        if (points.length === 0) return 0;
+        if (targetT <= points[0].t) return points[0].y;
+        if (targetT >= points[points.length - 1].t) return points[points.length - 1].y;
+        let lo = 0, hi = points.length - 1;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (points[mid].t <= targetT) lo = mid;
+          else hi = mid;
+        }
+        const p0 = points[lo], p1 = points[hi];
+        if (p1.t === p0.t) return p0.y;
+        return p0.y + ((p1.y - p0.y) * (targetT - p0.t)) / (p1.t - p0.t);
+      }
+
+      function computeSampleConversion(sample) {
+        const { c0, c1, c2, c3, flowRate } = state.cal;
+        let tStart = Math.min(state.window.start, state.window.end);
+        let tEnd = Math.max(state.window.start, state.window.end);
+        if (tEnd - tStart < 1e-5) tEnd = tStart + 1.0;
+
+        const pStart = state.window.peakStart !== null && Number.isFinite(state.window.peakStart)
+          ? state.window.peakStart
+          : tStart;
+        const pEnd = state.window.peakEnd !== null && Number.isFinite(state.window.peakEnd)
+          ? state.window.peakEnd
+          : tEnd;
+        const intMin = Math.min(pStart, pEnd);
+        const intMax = Math.max(pStart, pEnd);
+
+        const winPts = sample.points.filter(p => p.t >= tStart - 1e-9 && p.t <= tEnd + 1e-9);
+        if (winPts.length < 2) {
+          return { sample, slices: [], metrics: null };
+        }
+
+        // Determine baseline parameters
+        const bMode = state.window.baselineMode;
+        const yStart = interpolateSignal(sample.points, tStart);
+        const yEnd = interpolateSignal(sample.points, tEnd);
+        const linearSlope = (yEnd - yStart) / (tEnd - tStart);
+        let minRawInWin = Infinity;
+        for (const p of winPts) {
+          if (p.y < minRawInWin) minRawInWin = p.y;
+        }
+
+        const slices = [];
+        for (let i = 0; i < winPts.length; i++) {
+          const t = winPts[i].t;
+          const rawY = winPts[i].y;
+          let baseY = 0;
+          if (bMode === 'linear') {
+            baseY = yStart + linearSlope * (t - tStart);
+          } else if (bMode === 'min_zero') {
+            baseY = minRawInWin;
+          } else {
+            baseY = 0;
           }
-          [M[i], M[maxRow]] = [M[maxRow], M[i]];
+
+          let hCorr = rawY - baseY;
+          if (state.window.clipZero && hCorr < 0) hCorr = 0;
+
+          const logM = c0 + c1 * t + c2 * t * t + c3 * t * t * t;
+          const clampedLogM = Math.max(-2, Math.min(14, logM));
+          const M = Math.pow(10, clampedLogM);
+
+          const dLogMdt = Math.abs(c1 + 2 * c2 * t + 3 * c3 * t * t);
+          const safeSlope = Math.max(1e-8, dLogMdt);
+          const unnormDwDlogM = hCorr / safeSlope;
+
+          slices.push({
+            t,
+            ev: t * flowRate,
+            rawY,
+            baseY,
+            h: hCorr,
+            normInt: 0,
+            logM: clampedLogM,
+            M,
+            slope: safeSlope,
+            unnormDwDlogM,
+            areaDwDlogM: 0,
+            normDwDlogM: 0
+          });
+        }
+
+        // Compute Normalization & Polymer Molecular Weight Averages within Integration Range [intMin, intMax]
+        let maxH = 0;
+        let maxDw = 0;
+        let tp = slices[0].t;
+        let Mp = slices[0].M;
+
+        let trapAreaLogM = 0;
+        let sumH = 0;
+        let sumHOverM = 0;
+        let sumHM = 0;
+        let sumHM2 = 0;
+
+        for (let i = 0; i < slices.length; i++) {
+          const s = slices[i];
+          const inInt = s.t >= intMin - 1e-9 && s.t <= intMax + 1e-9;
+
+          if (inInt) {
+            if (s.h > maxH) {
+              maxH = s.h;
+              tp = s.t;
+            }
+            if (s.unnormDwDlogM > maxDw) {
+              maxDw = s.unnormDwDlogM;
+              Mp = s.M;
+            }
+          }
+
+          if (i > 0) {
+            const prev = slices[i - 1];
+            if (s.t >= intMin - 1e-9 && prev.t <= intMax + 1e-9) {
+              const dLog = Math.abs(s.logM - prev.logM);
+              trapAreaLogM += 0.5 * (s.unnormDwDlogM + prev.unnormDwDlogM) * dLog;
+            }
+          }
+
+          if (inInt && s.h > 0) {
+            sumH += s.h;
+            sumHOverM += s.h / s.M;
+            sumHM += s.h * s.M;
+            sumHM2 += s.h * s.M * s.M;
+          }
+        }
+
+        // Fallback if integration range had zero positive signal, normalize against full window max so curve doesn't divide by 0
+        if (maxH <= 0) {
+          for (const s of slices) if (s.h > maxH) maxH = s.h;
+        }
+        if (maxDw <= 0) {
+          for (const s of slices) if (s.unnormDwDlogM > maxDw) maxDw = s.unnormDwDlogM;
+        }
+
+        const safeMaxH = maxH > 0 ? maxH : 1;
+        const safeMaxDw = maxDw > 0 ? maxDw : 1;
+        const safeArea = trapAreaLogM > 0 ? trapAreaLogM : 1;
+
+        for (const s of slices) {
+          s.normInt = s.h / safeMaxH;
+          s.normDwDlogM = s.unnormDwDlogM / safeMaxDw;
+          s.areaDwDlogM = s.unnormDwDlogM / safeArea;
+        }
+
+        const Mn = sumHOverM > 0 ? sumH / sumHOverM : 0;
+        const Mw = sumH > 0 ? sumHM / sumH : 0;
+        const Mz = sumHM > 0 ? sumHM2 / sumHM : 0;
+        const PDI = Mn > 0 ? Mw / Mn : 0;
+
+        return {
+          sample,
+          slices,
+          baselineInfo: { mode: bMode, t0: tStart, y0: bMode === 'linear' ? yStart : minRawInWin, t1: tEnd, y1: bMode === 'linear' ? yEnd : minRawInWin },
+          metrics: sumH > 0 ? { tp, Mp, Mn, Mw, Mz, PDI } : null
+        };
+      }
+
+      // --- Least-Squares Polynomial Regression for Standard Fitting ---
+      function solveGaussian(A, b) {
+        const n = b.length;
+        const M = A.map((r, i) => [...r, b[i]]);
+        for (let i = 0; i < n; i++) {
+          let pivot = i;
+          for (let k = i + 1; k < n; k++) {
+            if (Math.abs(M[k][i]) > Math.abs(M[pivot][i])) pivot = k;
+          }
+          [M[i], M[pivot]] = [M[pivot], M[i]];
           if (Math.abs(M[i][i]) < 1e-14) return null;
           for (let k = i + 1; k < n; k++) {
-            const factor = M[k][i] / M[i][i];
-            for (let j = i; j <= n; j++) {
-              M[k][j] -= factor * M[i][j];
-            }
+            const f = M[k][i] / M[i][i];
+            for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j];
           }
         }
         const x = new Array(n).fill(0);
         for (let i = n - 1; i >= 0; i--) {
-          let sum = M[i][n];
-          for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
-          x[i] = sum / M[i][i];
+          let s = M[i][n];
+          for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j];
+          x[i] = s / M[i][i];
         }
         return x;
       }
 
-      function fitCalibrationPolynomial(points, degree) {
-        const valid = points.filter(p => Number.isFinite(p.rt) && Number.isFinite(p.mp) && p.mp > 0);
-        if (valid.length < degree + 1) {
-          throw new Error(`${degree}차 피팅을 위해 최소 ${degree + 1}개 이상의 표준시료 데이터가 필요합니다.`);
+      function computeStandardRegression(rows, order) {
+        const valid = rows
+          .map(r => ({ rt: parseFloat(r.rt), mp: parseFloat(r.mp) }))
+          .filter(p => Number.isFinite(p.rt) && Number.isFinite(p.mp) && p.mp > 0);
+
+        if (valid.length < order + 1) {
+          throw new Error(`${order}차 회귀식을 구하려면 최소 ${order + 1}개 이상의 유효한 (RT, Mp) 표준시료 데이터가 필요합니다.`);
         }
-        const m = degree + 1;
+
+        const m = order + 1;
         const XTX = Array.from({ length: m }, () => new Array(m).fill(0));
         const XTY = new Array(m).fill(0);
 
@@ -828,197 +1023,59 @@
           }
         }
 
-        const coeffs = solveLinearSystem(XTX, XTY);
-        if (!coeffs) throw new Error('행렬 계산이 불가능합니다. 중복되지 않은 RT 값을 입력하세요.');
+        const c = solveGaussian(XTX, XTY);
+        if (!c) throw new Error('회귀 행렬을 풀 수 없습니다. 서로 다른 RT 값을 입력해 주세요.');
 
-        // Calculate R^2
-        const yVals = valid.map(p => Math.log10(p.mp));
-        const yMean = yVals.reduce((a, b) => a + b, 0) / yVals.length;
+        const yMean = valid.reduce((acc, p) => acc + Math.log10(p.mp), 0) / valid.length;
         let ssTot = 0, ssRes = 0;
         for (const pt of valid) {
-          const yActual = Math.log10(pt.mp);
-          let yPred = 0;
-          for (let d = 0; d < coeffs.length; d++) yPred += coeffs[d] * Math.pow(pt.rt, d);
-          ssTot += Math.pow(yActual - yMean, 2);
-          ssRes += Math.pow(yActual - yPred, 2);
+          const yObs = Math.log10(pt.mp);
+          let yHat = 0;
+          for (let d = 0; d < c.length; d++) yHat += c[d] * Math.pow(pt.rt, d);
+          ssTot += Math.pow(yObs - yMean, 2);
+          ssRes += Math.pow(yObs - yHat, 2);
         }
         const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 1;
 
         return {
-          c0: coeffs[0] || 0,
-          c1: coeffs[1] || 0,
-          c2: coeffs[2] || 0,
-          c3: coeffs[3] || 0,
-          r2
+          c0: c[0] || 0,
+          c1: c[1] || 0,
+          c2: c[2] || 0,
+          c3: c[3] || 0,
+          r2,
+          count: valid.length,
+          order
         };
       }
 
-      // --- Core Polymer GPC MWD Calculation Engine ---
-      function interpolateYAtTime(points, targetT) {
-        if (points.length === 0) return 0;
-        if (targetT <= points[0].t) return points[0].y;
-        if (targetT >= points[points.length - 1].t) return points[points.length - 1].y;
-        // Binary search
-        let lo = 0, hi = points.length - 1;
-        while (hi - lo > 1) {
-          const mid = (lo + hi) >> 1;
-          if (points[mid].t <= targetT) lo = mid;
-          else hi = mid;
-        }
-        const p0 = points[lo], p1 = points[hi];
-        if (p1.t === p0.t) return p0.y;
-        return p0.y + ((p1.y - p0.y) * (targetT - p0.t)) / (p1.t - p0.t);
-      }
+      // --- Shared Coordinate & Tick Layout Builder (Used by both Canvas & Vector SVG) ---
+      function getDefaultLabels() {
+        const std = state.cal.stdName || 'PS';
+        const xm = state.plot.xAxis;
+        const ym = state.plot.yAxis;
 
-      function computeSampleMWD(sample) {
-        const { c0, c1, c2, c3, flowRate } = state.cal;
-        let tStart = Math.min(state.window.start, state.window.end);
-        let tEnd = Math.max(state.window.start, state.window.end);
-        if (tEnd - tStart < 1e-4) tEnd = tStart + 1.0;
+        let xLabel = 'Molecular Weight, M (g/mol)';
+        if (xm === 'mw_log') xLabel = `Molecular Weight, M (g/mol, ${std} eq.)`;
+        else if (xm === 'log_mw') xLabel = `log₁₀(M) (${std} eq.)`;
+        else if (xm === 'rt') xLabel = 'Retention Time (min)';
+        else if (xm === 'ev') xLabel = 'Elution Volume (mL)';
 
-        const pStart = state.window.samePeak ? tStart : Math.min(state.window.peakStart, state.window.peakEnd);
-        const pEnd = state.window.samePeak ? tEnd : Math.max(state.window.peakStart, state.window.peakEnd);
-
-        const pts = sample.points;
-        const y0 = interpolateYAtTime(pts, tStart);
-        const y1 = interpolateYAtTime(pts, tEnd);
-        const baseSlope = (y1 - y0) / (tEnd - tStart);
-
-        // Slice points within [tStart, tEnd]
-        const winPts = pts.filter(p => p.t >= tStart - 1e-9 && p.t <= tEnd + 1e-9);
-        if (winPts.length < 2) {
-          return { sample, slices: [], metrics: null };
-        }
-
-        const slices = [];
-        let maxCorrH = 0;
-        let tp = winPts[0].t;
-        let mpAtPeak = 0;
-
-        for (let i = 0; i < winPts.length; i++) {
-          const t = winPts[i].t;
-          const rawY = winPts[i].y;
-          const baseY = y0 + baseSlope * (t - tStart);
-          let h = rawY - baseY;
-          if (state.window.clipZero && h < 0) h = 0;
-
-          const logM = c0 + c1 * t + c2 * t * t + c3 * t * t * t;
-          // Clamp extreme exponents for numerical safety
-          const safeLogM = Math.max(-2, Math.min(14, logM));
-          const M = Math.pow(10, safeLogM);
-          const dLogMdt = Math.abs(c1 + 2 * c2 * t + 3 * c3 * t * t);
-          const safeSlope = Math.max(1e-7, dLogMdt);
-
-          // Unnormalized dw/d(log10 M) = h(t) / |d(log10 M)/dt|
-          const g = h / safeSlope;
-
-          if (t >= pStart && t <= pEnd && h > maxCorrH) {
-            maxCorrH = h;
-            tp = t;
-            mpAtPeak = M;
-          }
-
-          slices.push({
-            t,
-            ev: t * flowRate,
-            rawY,
-            baseY,
-            h,
-            normInt: 0,
-            logM: safeLogM,
-            M,
-            slope: safeSlope,
-            g,
-            areaDwDlogM: 0,
-            normDwDlogM: 0
-          });
-        }
-
-        // Compute normalization denominators & average molecular weights over [pStart, pEnd]
-        let maxHAll = 0;
-        let maxGAll = 0;
-        for (const s of slices) {
-          if (s.t >= pStart && s.t <= pEnd) {
-            if (s.h > maxHAll) maxHAll = s.h;
-            if (s.g > maxGAll) maxGAll = s.g;
-          }
-        }
-        if (maxHAll <= 0) maxHAll = 1;
-        if (maxGAll <= 0) maxGAll = 1;
-
-        // Trapezoidal area in log10(M) space: integral g(t) |d(log10 M)|
-        let totalAreaLogM = 0;
-        let sumW = 0;
-        let sumW_over_M = 0;
-        let sumWM = 0;
-        let sumWM2 = 0;
-
-        for (let i = 0; i < slices.length; i++) {
-          const s = slices[i];
-          if (i > 0) {
-            const prev = slices[i - 1];
-            if (s.t >= pStart && prev.t <= pEnd) {
-              const dLog = Math.abs(s.logM - prev.logM);
-              totalAreaLogM += 0.5 * (s.g + prev.g) * dLog;
-            }
-          }
-
-          if (s.t >= pStart && s.t <= pEnd && s.h > 0) {
-            let dt = 0;
-            if (i === 0) dt = slices[1].t - s.t;
-            else if (i === slices.length - 1) dt = s.t - slices[i - 1].t;
-            else dt = 0.5 * (slices[i + 1].t - slices[i - 1].t);
-
-            const wi = s.h * Math.max(1e-6, dt);
-            sumW += wi;
-            sumW_over_M += wi / s.M;
-            sumWM += wi * s.M;
-            sumWM2 += wi * s.M * s.M;
-          }
-        }
-
-        const safeArea = totalAreaLogM > 0 ? totalAreaLogM : 1;
-        for (const s of slices) {
-          s.normInt = s.h / maxHAll;
-          s.normDwDlogM = s.g / maxGAll;
-          s.areaDwDlogM = s.g / safeArea;
-        }
-
-        // Peak Mp from max of dw/dlogM
-        let mp = mpAtPeak;
-        let maxGPeak = -1;
-        for (const s of slices) {
-          if (s.t >= pStart && s.t <= pEnd && s.g > maxGPeak) {
-            maxGPeak = s.g;
-            mp = s.M;
-          }
-        }
-
-        const Mn = sumW_over_M > 0 ? sumW / sumW_over_M : 0;
-        const Mw = sumW > 0 ? sumWM / sumW : 0;
-        const Mz = sumWM > 0 ? sumWM2 / sumWM : 0;
-        const PDI = Mn > 0 ? Mw / Mn : 0;
+        let yLabel = 'Normalized dw/d(log M)';
+        if (ym === 'norm_dwdlogm') yLabel = 'Normalized dw/d(log M)';
+        else if (ym === 'area_dwdlogm') yLabel = 'dw/d(log M) (Area Normalized)';
+        else if (ym === 'norm_int') yLabel = 'Normalized Intensity (a.u.)';
+        else if (ym === 'corr_ri') yLabel = 'Corrected Signal Intensity (μRIU)';
+        else if (ym === 'raw_ri') yLabel = 'Raw Signal Intensity (μRIU)';
 
         return {
-          sample,
-          slices,
-          baselineEnds: { t0: tStart, y0, t1: tEnd, y1 },
-          metrics: {
-            tp,
-            Mp: mp,
-            Mn,
-            Mw,
-            Mz,
-            PDI,
-            peakHeight: maxCorrH
-          }
+          xLabel: state.plot.customXLabel.trim() || xLabel,
+          yLabel: state.plot.customYLabel.trim() || yLabel
         };
       }
 
-      // --- Publication-Grade SVG Renderer ---
-      function getAxisValue(slice, xMode, yMode) {
+      function extractSliceXY(slice, xMode, yMode) {
         let x = 0;
-        if (xMode === 'mw_log') x = Math.log10(Math.max(1e-2, slice.M)); // Plotted linearly in log10 space
+        if (xMode === 'mw_log') x = slice.logM; // plotted on log10 coordinate
         else if (xMode === 'log_mw') x = slice.logM;
         else if (xMode === 'rt') x = slice.t;
         else if (xMode === 'ev') x = slice.ev;
@@ -1030,295 +1087,568 @@
         else if (yMode === 'corr_ri') y = slice.h;
         else if (yMode === 'raw_ri') y = slice.rawY;
 
-        return { x, y };
+        return { x, y, slice };
       }
 
-      function getDefaultAxisLabels(xMode, yMode, stdName) {
-        let xLabel = 'Molecular Weight, M (g/mol)';
-        if (xMode === 'mw_log') xLabel = `Molecular Weight, M (g/mol, ${stdName} eq.)`;
-        else if (xMode === 'log_mw') xLabel = `log₁₀ M (${stdName} eq.)`;
-        else if (xMode === 'rt') xLabel = 'Retention Time (min)';
-        else if (xMode === 'ev') xLabel = 'Elution Volume (mL)';
-
-        let yLabel = 'Normalized dw/d(log M)';
-        if (yMode === 'norm_dwdlogm') yLabel = 'Normalized dw/d(log M)';
-        else if (yMode === 'area_dwdlogm') yLabel = 'dw/d(log M) (Area Normalized)';
-        else if (yMode === 'norm_int') yLabel = 'Normalized Intensity (a.u.)';
-        else if (yMode === 'corr_ri') yLabel = 'RI Signal Intensity (μRIU)';
-        else if (yMode === 'raw_ri') yLabel = 'Raw Refractive Index (μRIU)';
-
-        return { xLabel, yLabel };
-      }
-
-      function computeNiceLinearTicks(minVal, maxVal, approxCount = 6) {
+      function generateNiceTicks(minVal, maxVal, targetCount = 6) {
         const span = maxVal - minVal;
-        if (span <= 0 || !Number.isFinite(span)) return { step: 1, major: [minVal], minor: [] };
-        const rawStep = span / approxCount;
+        if (!Number.isFinite(span) || span <= 0) return { major: [minVal], minor: [], step: 1 };
+        const rawStep = span / targetCount;
         const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-        const residual = rawStep / mag;
+        const norm = rawStep / mag;
         let step = mag;
-        if (residual > 5) step = 10 * mag;
-        else if (residual > 2) step = 5 * mag;
-        else if (residual > 1) step = 2 * mag;
+        if (norm > 5) step = 10 * mag;
+        else if (norm > 2.5) step = 5 * mag;
+        else if (norm > 1.2) step = 2 * mag;
 
-        const start = Math.ceil(minVal / step) * step;
         const major = [];
-        for (let v = start; v <= maxVal + step * 1e-6; v += step) {
+        const first = Math.ceil(minVal / step - 1e-9) * step;
+        for (let v = first; v <= maxVal + step * 1e-7; v += step) {
           major.push(+v.toPrecision(10));
         }
-        const subStep = step / 5;
+        const sub = step / 5;
         const minor = [];
-        for (let v = Math.ceil(minVal / subStep) * subStep; v <= maxVal + subStep * 1e-6; v += subStep) {
-          const isMajor = major.some(m => Math.abs(m - v) < subStep * 0.1);
-          if (!isMajor) minor.push(+v.toPrecision(10));
+        const firstSub = Math.ceil(minVal / sub - 1e-9) * sub;
+        for (let v = firstSub; v <= maxVal + sub * 1e-7; v += sub) {
+          if (!major.some(m => Math.abs(m - v) < sub * 0.15)) {
+            minor.push(+v.toPrecision(10));
+          }
         }
-        return { step, major, minor };
+        return { major, minor, step };
       }
 
-      function escapeXml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
+      function buildChartLayout(W, H) {
+        const visibleItems = state.processed.filter(item => item.sample.visible && item.slices.length >= 2);
+        if (visibleItems.length === 0) return null;
 
-      function formatCalibrationFormulaPlain() {
-        const { c0, c1, c2, c3 } = state.cal;
-        let s = `log₁₀M = ${c0.toFixed(2)}`;
-        s += c1 >= 0 ? ` + ${c1.toFixed(3)}t` : ` - ${Math.abs(c1).toFixed(3)}t`;
-        if (Math.abs(c2) > 1e-9) {
-          s += c2 >= 0 ? ` + ${c2.toExponential(2)}t²` : ` - ${Math.abs(c2).toExponential(2)}t²`;
-        }
-        if (Math.abs(c3) > 1e-9) {
-          s += c3 >= 0 ? ` + ${c3.toExponential(2)}t³` : ` - ${Math.abs(c3).toExponential(2)}t³`;
-        }
-        return s;
-      }
-
-      // Keep coordinate transform state for interactive mouse hover
-      let currentPlotTransform = null;
-
-      function renderPublicationSVG() {
-        const svg = document.getElementById('gpcSvg');
-        const W = 920;
-        const H = 540;
         const fs = state.plot.fontSize;
-        const hasTitle = state.plot.customTitle.trim().length > 0;
-
-        const margin = {
-          top: hasTitle ? 54 : 32,
-          right: 38,
-          bottom: 74,
-          left: 88
-        };
+        const margin = { top: 30, right: 36, bottom: 72, left: 90 };
         const pw = W - margin.left - margin.right;
         const ph = H - margin.top - margin.bottom;
 
-        const visibleItems = state.processed.filter(item => item.sample.visible && item.slices.length > 1);
         const xMode = state.plot.xAxis;
         const yMode = state.plot.yAxis;
 
-        // Update top badge
-        const defaults = getDefaultAxisLabels(xMode, yMode, state.cal.stdName || 'PS');
-        document.getElementById('activeAxisBadge').textContent = `X: ${defaults.xLabel} | Y: ${defaults.yLabel}`;
-        document.getElementById('calEquationSummaryText').textContent =
-          `적용 검량선 (${state.cal.stdName || 'PS'} 기준): ${formatCalibrationFormulaPlain()} | 분석 구간: ${state.window.start}–${state.window.end} min`;
+        let xMin = Infinity, xMax = -Infinity;
+        let yMin = Infinity, yMax = -Infinity;
 
-        if (visibleItems.length === 0) {
-          svg.innerHTML = `
-            <rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF" />
-            <rect x="${margin.left}" y="${margin.top}" width="${pw}" height="${ph}" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="6,4" />
-            <text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#64748B" font-family="Inter, Arial, sans-serif" font-size="15">
-              표시할 시료 데이터가 없습니다. 좌측에서 GPC 파일을 추가하거나 눈 아이콘을 켜주세요.
-            </text>`;
-          currentPlotTransform = null;
-          return;
-        }
-
-        // Determine X & Y data bounds
-        let dataXMin = Infinity, dataXMax = -Infinity;
-        let dataYMin = Infinity, dataYMax = -Infinity;
-
-        for (const item of visibleItems) {
-          // If Raw mode, include full chromatogram or window
-          const sourceSlices = yMode === 'raw_ri'
-            ? item.sample.points.map(pt => ({
-                t: pt.t,
-                ev: pt.t * state.cal.flowRate,
-                rawY: pt.y,
-                h: 0,
-                normInt: 0,
-                logM: state.cal.c0 + state.cal.c1 * pt.t + state.cal.c2 * pt.t * pt.t + state.cal.c3 * pt.t * pt.t * pt.t,
-                M: Math.pow(10, Math.max(-2, Math.min(14, state.cal.c0 + state.cal.c1 * pt.t + state.cal.c2 * pt.t * pt.t + state.cal.c3 * pt.t * pt.t * pt.t))),
-                normDwDlogM: 0,
-                areaDwDlogM: 0
-              }))
-            : item.slices;
-
-          item._plotPoints = sourceSlices.map(s => getAxisValue(s, xMode, yMode));
-          for (const pt of item._plotPoints) {
-            if (pt.x < dataXMin) dataXMin = pt.x;
-            if (pt.x > dataXMax) dataXMax = pt.x;
-            if (pt.y < dataYMin) dataYMin = pt.y;
-            if (pt.y > dataYMax) dataYMax = pt.y;
+        const series = visibleItems.map(item => {
+          const pts = item.slices.map(s => extractSliceXY(s, xMode, yMode));
+          for (const p of pts) {
+            if (p.x < xMin) xMin = p.x;
+            if (p.x > xMax) xMax = p.x;
+            if (p.y < yMin) yMin = p.y;
+            if (p.y > yMax) yMax = p.y;
           }
-        }
+          return { item, pts };
+        });
 
-        // Apply manual X limits if set
+        // Apply padding or user overrides
         if (state.plot.xMin !== null && Number.isFinite(state.plot.xMin)) {
-          dataXMin = xMode === 'mw_log' ? Math.log10(Math.max(1e-2, state.plot.xMin)) : state.plot.xMin;
+          xMin = xMode === 'mw_log' ? Math.log10(Math.max(1e-2, state.plot.xMin)) : state.plot.xMin;
         } else if (xMode === 'mw_log' || xMode === 'log_mw') {
-          dataXMin -= 0.08;
+          xMin -= 0.08;
         }
 
         if (state.plot.xMax !== null && Number.isFinite(state.plot.xMax)) {
-          dataXMax = xMode === 'mw_log' ? Math.log10(Math.max(1e-1, state.plot.xMax)) : state.plot.xMax;
+          xMax = xMode === 'mw_log' ? Math.log10(Math.max(1e-1, state.plot.xMax)) : state.plot.xMax;
         } else if (xMode === 'mw_log' || xMode === 'log_mw') {
-          dataXMax += 0.08;
+          xMax += 0.08;
+        }
+        if (xMax <= xMin) xMax = xMin + 1;
+
+        if (state.plot.yMin !== null && Number.isFinite(state.plot.yMin)) {
+          yMin = state.plot.yMin;
+        } else {
+          if (yMode === 'raw_ri') {
+            yMin = yMin - (yMax - yMin || 1) * 0.06;
+          } else {
+            yMin = !state.window.clipZero && yMin < 0 ? yMin * 1.08 : 0;
+          }
         }
 
-        if (dataXMax <= dataXMin) dataXMax = dataXMin + 1;
-
-        // Y bounds with clean headroom for legend/annotations
-        let yMin = yMode === 'raw_ri' ? dataYMin - (dataYMax - dataYMin) * 0.06 : 0;
-        if (!state.window.clipZero && dataYMin < 0) {
-          yMin = dataYMin * 1.1;
+        if (state.plot.yMax !== null && Number.isFinite(state.plot.yMax)) {
+          yMax = state.plot.yMax;
+        } else {
+          if (yMode === 'norm_dwdlogm' || yMode === 'norm_int') {
+            yMax = 1.12;
+          } else {
+            yMax = yMax > yMin ? yMin + (yMax - yMin) * 1.14 : yMin + 1;
+          }
         }
-        let yMax = dataYMax > 0 ? dataYMax * 1.12 : 1.1;
-        if (yMode === 'norm_dwdlogm' || yMode === 'norm_int') {
-          yMax = 1.10;
-        }
+        if (yMax <= yMin) yMax = yMin + 1;
 
         const revX = state.plot.reverseX;
-        const mapX = (val) => {
-          const ratio = (val - dataXMin) / (dataXMax - dataXMin);
-          return revX ? margin.left + (1 - ratio) * pw : margin.left + ratio * pw;
+        const mapX = (v) => {
+          const r = (v - xMin) / (xMax - xMin);
+          return revX ? margin.left + (1 - r) * pw : margin.left + r * pw;
         };
-        const mapY = (val) => {
-          const ratio = (val - yMin) / (yMax - yMin);
-          return margin.top + ph - ratio * ph;
+        const mapY = (v) => {
+          const r = (v - yMin) / (yMax - yMin);
+          return margin.top + ph - r * ph;
+        };
+        const unmapX = (px) => {
+          const r = revX ? 1 - (px - margin.left) / pw : (px - margin.left) / pw;
+          return xMin + r * (xMax - xMin);
+        };
+        const unmapY = (py) => {
+          const r = 1 - (py - margin.top) / ph;
+          return yMin + r * (yMax - yMin);
         };
 
-        currentPlotTransform = {
-          margin, pw, ph, dataXMin, dataXMax, yMin, yMax, revX, xMode, yMode
-        };
-
-        // Build Ticks
-        let xMajorTicks = [];
-        let xMinorTicks = [];
+        // X Ticks
+        let xMajor = [], xMinor = [];
         if (xMode === 'mw_log') {
-          const dStart = Math.floor(dataXMin);
-          const dEnd = Math.ceil(dataXMax);
-          for (let d = dStart; d <= dEnd; d++) {
-            if (d >= dataXMin - 1e-6 && d <= dataXMax + 1e-6) {
-              xMajorTicks.push(d);
-            }
+          const d0 = Math.floor(xMin);
+          const d1 = Math.ceil(xMax);
+          for (let d = d0; d <= d1; d++) {
+            if (d >= xMin - 1e-7 && d <= xMax + 1e-7) xMajor.push(d);
             for (let m = 2; m <= 9; m++) {
               const lv = d + Math.log10(m);
-              if (lv >= dataXMin && lv <= dataXMax) {
-                xMinorTicks.push(lv);
-              }
+              if (lv >= xMin && lv <= xMax) xMinor.push(lv);
             }
           }
+          // If narrow MW span produced <2 major ticks, add half-decades
+          if (xMajor.length < 2) {
+            const lin = generateNiceTicks(xMin, xMax, 5);
+            xMajor = lin.major;
+            xMinor = lin.minor;
+          }
         } else {
-          const xt = computeNiceLinearTicks(dataXMin, dataXMax, 7);
-          xMajorTicks = xt.major;
-          xMinorTicks = xt.minor;
+          const xt = generateNiceTicks(xMin, xMax, 7);
+          xMajor = xt.major;
+          xMinor = xt.minor;
         }
 
-        const yt = computeNiceLinearTicks(yMin, yMax, 5);
-        const yMajorTicks = yt.major;
-        const yMinorTicks = yt.minor;
+        const yt = generateNiceTicks(yMin, yMax, 5);
+        const labels = getDefaultLabels();
 
-        let out = [];
-        // White background for clean rasterization
-        out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF" />`);
+        return {
+          W, H, margin, pw, ph, fs,
+          xMode, yMode, xMin, xMax, yMin, yMax, revX,
+          mapX, mapY, unmapX, unmapY,
+          xMajor, xMinor, yMajor: yt.major, yMinor: yt.minor,
+          series, labels
+        };
+      }
 
-        // Clip path inside plot frame
-        out.push(`
-          <defs>
-            <clipPath id="plotAreaClip">
-              <rect x="${margin.left}" y="${margin.top}" width="${pw}" height="${ph}" />
-            </clipPath>
-          </defs>
-        `);
+      function formatYTickLabel(yv, ySpan) {
+        if (Math.abs(yv) < 1e-9) return '0.0';
+        if (ySpan <= 0.5) return yv.toFixed(2);
+        if (ySpan <= 3.0) return yv.toFixed(1);
+        if (ySpan <= 25) return Number.isInteger(yv) ? yv.toFixed(1) : (+yv.toFixed(2)).toString();
+        return Math.round(yv).toLocaleString();
+      }
 
-        // Gridlines
+      // --- Crisp HTML5 Canvas Renderer (Screen + High-DPI PNG Export) ---
+      function drawChartOnCanvas(canvas, customPixelScale = null, includeCrosshair = false) {
+        const layout = buildChartLayout(LOGICAL_W, LOGICAL_H);
+        latestLayout = layout;
+        if (!layout) return;
+
+        const dpr = customPixelScale || Math.max(2, window.devicePixelRatio || 1);
+        const rectW = customPixelScale ? LOGICAL_W : (canvas.parentElement.clientWidth || LOGICAL_W);
+        const displayScale = rectW / LOGICAL_W;
+        const targetLogicalH = LOGICAL_H;
+
+        if (!customPixelScale) {
+          canvas.style.width = '100%';
+          canvas.style.height = `${Math.round(targetLogicalH * displayScale)}px`;
+        }
+
+        canvas.width = Math.round(LOGICAL_W * dpr);
+        canvas.height = Math.round(LOGICAL_H * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const { W, H, margin, pw, ph, fs, xMode, yMode, yMin, yMax, mapX, mapY, xMajor, xMinor, yMajor, yMinor, series, labels } = layout;
+        const fontFam = state.plot.fontFamily;
+
+        // 1. White Publication Background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Gridlines
         if (state.plot.showGrid) {
-          out.push(`<g stroke="#E2E8F0" stroke-width="0.9" stroke-dasharray="2.5,2.5">`);
-          for (const xv of xMajorTicks) {
+          ctx.save();
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([3, 3]);
+          for (const xv of xMajor) {
+            const px = mapX(xv);
+            ctx.beginPath();
+            ctx.moveTo(px, margin.top);
+            ctx.lineTo(px, margin.top + ph);
+            ctx.stroke();
+          }
+          for (const yv of yMajor) {
+            const py = mapY(yv);
+            ctx.beginPath();
+            ctx.moveTo(margin.left, py);
+            ctx.lineTo(margin.left + pw, py);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Plot Area Clipping for Curves, Shading & Indicator Lines
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(margin.left, margin.top, pw, ph);
+        ctx.clip();
+
+        // Zero baseline reference if negative values shown
+        if (yMin < 0 && yMax > 0) {
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1;
+          const py0 = mapY(0);
+          ctx.beginPath();
+          ctx.moveTo(margin.left, py0);
+          ctx.lineTo(margin.left + pw, py0);
+          ctx.stroke();
+        }
+
+        const basePy = mapY(Math.max(yMin, 0));
+
+        for (const { item, pts } of series) {
+          if (pts.length < 2) continue;
+          const color = item.sample.color;
+          const dashPattern = DASH_MAP[item.sample.dash] || [];
+
+          // Optional Area Shading
+          if (state.plot.areaFill && yMode !== 'raw_ri') {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(mapX(pts[0].x), basePy);
+            for (let i = 0; i < pts.length; i++) {
+              ctx.lineTo(mapX(pts[i].x), mapY(pts[i].y));
+            }
+            ctx.lineTo(mapX(pts[pts.length - 1].x), basePy);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.11;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Main Curve
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = state.plot.lineWidth;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.setLineDash(dashPattern);
+          ctx.beginPath();
+          ctx.moveTo(mapX(pts[0].x), mapY(pts[0].y));
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(mapX(pts[i].x), mapY(pts[i].y));
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Raw mode baseline preview line
+          if (yMode === 'raw_ri' && item.baselineInfo && item.baselineInfo.mode !== 'none' && (xMode === 'rt' || xMode === 'ev')) {
+            const b = item.baselineInfo;
+            const bx0 = xMode === 'ev' ? b.t0 * state.cal.flowRate : b.t0;
+            const bx1 = xMode === 'ev' ? b.t1 * state.cal.flowRate : b.t1;
+            ctx.save();
+            ctx.strokeStyle = '#E11D48';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(mapX(bx0), mapY(b.y0));
+            ctx.lineTo(mapX(bx1), mapY(b.y1));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Mn / Mw Vertical Indicator Lines
+          if (state.plot.showMnMwLines && item.metrics && item.metrics.Mn > 0) {
+            if (xMode === 'mw_log' || xMode === 'log_mw') {
+              const pxMn = mapX(Math.log10(item.metrics.Mn));
+              const pxMw = mapX(Math.log10(item.metrics.Mw));
+              ctx.save();
+              ctx.strokeStyle = series.length === 1 ? '#D97706' : color;
+              ctx.lineWidth = 1.35;
+              ctx.setLineDash([8, 3, 2, 3]);
+              ctx.globalAlpha = 0.85;
+              ctx.beginPath();
+              ctx.moveTo(pxMn, margin.top);
+              ctx.lineTo(pxMn, margin.top + ph);
+              ctx.stroke();
+
+              ctx.strokeStyle = series.length === 1 ? '#DC2626' : color;
+              ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              ctx.moveTo(pxMw, margin.top);
+              ctx.lineTo(pxMw, margin.top + ph);
+              ctx.stroke();
+              ctx.restore();
+            } else {
+              const xTp = xMode === 'ev' ? item.metrics.tp * state.cal.flowRate : item.metrics.tp;
+              const pxTp = mapX(xTp);
+              ctx.save();
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 1.3;
+              ctx.setLineDash([5, 4]);
+              ctx.globalAlpha = 0.75;
+              ctx.beginPath();
+              ctx.moveTo(pxTp, margin.top);
+              ctx.lineTo(pxTp, margin.top + ph);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Interactive Hover Crosshair (Screen only)
+        if (includeCrosshair && state.hoverPos) {
+          const { canvasX, canvasY } = state.hoverPos;
+          if (canvasX >= margin.left && canvasX <= margin.left + pw && canvasY >= margin.top && canvasY <= margin.top + ph) {
+            ctx.save();
+            ctx.strokeStyle = '#64748B';
+            ctx.lineWidth = 0.9;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(canvasX, margin.top);
+            ctx.lineTo(canvasX, margin.top + ph);
+            ctx.moveTo(margin.left, canvasY);
+            ctx.lineTo(margin.left + pw, canvasY);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore(); // End Clip
+
+        // 4. Crisp 4-Sided Closed Journal Frame & Inward Ticks
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(margin.left, margin.top, pw, ph);
+
+        // Minor Inward Ticks
+        ctx.lineWidth = 1.0;
+        for (const xv of xMinor) {
+          const px = mapX(xv);
+          ctx.beginPath();
+          ctx.moveTo(px, margin.top + ph);
+          ctx.lineTo(px, margin.top + ph - 4.2);
+          ctx.moveTo(px, margin.top);
+          ctx.lineTo(px, margin.top + 4.2);
+          ctx.stroke();
+        }
+        for (const yv of yMinor) {
+          const py = mapY(yv);
+          ctx.beginPath();
+          ctx.moveTo(margin.left, py);
+          ctx.lineTo(margin.left + 4.2, py);
+          ctx.moveTo(margin.left + pw, py);
+          ctx.lineTo(margin.left + pw - 4.2, py);
+          ctx.stroke();
+        }
+
+        // Major Inward Ticks & Labels
+        ctx.fillStyle = '#0F172A';
+        ctx.lineWidth = 1.35;
+        for (const xv of xMajor) {
+          const px = mapX(xv);
+          ctx.beginPath();
+          ctx.moveTo(px, margin.top + ph);
+          ctx.lineTo(px, margin.top + ph - 8);
+          ctx.moveTo(px, margin.top);
+          ctx.lineTo(px, margin.top + 8);
+          ctx.stroke();
+
+          if (xMode === 'mw_log' && Number.isInteger(xv)) {
+            // Draw crisp superscript 10^n
+            ctx.font = `${fs}px ${fontFam}`;
+            const baseStr = '10';
+            const supStr = String(xv);
+            const wBase = ctx.measureText(baseStr).width;
+            ctx.font = `${Math.round(fs * 0.72)}px ${fontFam}`;
+            const wSup = ctx.measureText(supStr).width;
+            const totalW = wBase + wSup;
+            const startX = px - totalW / 2;
+            const baseYPos = margin.top + ph + fs + 10;
+
+            ctx.font = `${fs}px ${fontFam}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(baseStr, startX, baseYPos);
+
+            ctx.font = `${Math.round(fs * 0.72)}px ${fontFam}`;
+            ctx.fillText(supStr, startX + wBase + 0.5, baseYPos - fs * 0.42);
+          } else {
+            ctx.font = `${fs}px ${fontFam}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            const lbl = xMode === 'mw_log'
+              ? Math.round(Math.pow(10, xv)).toLocaleString()
+              : (Number.isInteger(xv) ? String(xv) : (+xv.toFixed(2)).toString());
+            ctx.fillText(lbl, px, margin.top + ph + fs + 9);
+          }
+        }
+
+        const ySpan = yMax - yMin;
+        ctx.font = `${fs}px ${fontFam}`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (const yv of yMajor) {
+          const py = mapY(yv);
+          ctx.beginPath();
+          ctx.moveTo(margin.left, py);
+          ctx.lineTo(margin.left + 8, py);
+          ctx.moveTo(margin.left + pw, py);
+          ctx.lineTo(margin.left + pw - 8, py);
+          ctx.stroke();
+
+          ctx.fillText(formatYTickLabel(yv, ySpan), margin.left - 10, py);
+        }
+
+        // 5. Axis Titles
+        ctx.font = `bold ${fs + 1.5}px ${fontFam}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(labels.xLabel, margin.left + pw / 2, H - 16);
+
+        ctx.save();
+        ctx.translate(24, margin.top + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(labels.yLabel, 0, 0);
+        ctx.restore();
+
+        // 6. Legend Box
+        if (state.plot.legendPos !== 'none') {
+          const entries = [];
+          for (const { item } of series) {
+            const m = item.metrics;
+            const suffix = series.length > 1 && m
+              ? ` (Mw=${Math.round(m.Mw).toLocaleString()}, PDI=${m.PDI.toFixed(2)})`
+              : '';
+            entries.push({
+              color: item.sample.color,
+              dash: DASH_MAP[item.sample.dash] || [],
+              lw: state.plot.lineWidth,
+              text: `${item.sample.name}${suffix}`
+            });
+          }
+          if (series.length === 1 && state.plot.showMnMwLines && series[0].item.metrics) {
+            const m = series[0].item.metrics;
+            if (xMode === 'mw_log' || xMode === 'log_mw') {
+              entries.push({ color: '#D97706', dash: [8, 3, 2, 3], lw: 1.5, text: `Mn = ${Math.round(m.Mn).toLocaleString()} g/mol` });
+              entries.push({ color: '#DC2626', dash: [5, 4], lw: 1.5, text: `Mw = ${Math.round(m.Mw).toLocaleString()} g/mol` });
+            } else {
+              entries.push({ color: series[0].item.sample.color, dash: [5, 4], lw: 1.5, text: `Peak tp = ${m.tp.toFixed(3)} min` });
+            }
+          }
+
+          if (entries.length > 0) {
+            const lFs = Math.max(11, fs - 1);
+            ctx.font = `${lFs}px ${fontFam}`;
+            let maxTextW = 0;
+            for (const e of entries) {
+              const w = ctx.measureText(e.text).width;
+              if (w > maxTextW) maxTextW = w;
+            }
+            const rowH = lFs + 8;
+            const boxW = Math.min(pw * 0.62, maxTextW + 56);
+            const boxH = entries.length * rowH + 14;
+
+            let lx = margin.left + pw - boxW - 14;
+            let ly = margin.top + 14;
+            if (state.plot.legendPos === 'top-left') {
+              lx = margin.left + 14;
+            } else if (state.plot.legendPos === 'mid-right') {
+              ly = margin.top + (ph - boxH) / 2;
+            }
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.93)';
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, boxW, boxH, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            entries.forEach((ent, idx) => {
+              const cy = ly + 13 + idx * rowH;
+              ctx.save();
+              ctx.strokeStyle = ent.color;
+              ctx.lineWidth = ent.lw;
+              ctx.setLineDash(ent.dash);
+              ctx.beginPath();
+              ctx.moveTo(lx + 11, cy);
+              ctx.lineTo(lx + 37, cy);
+              ctx.stroke();
+              ctx.restore();
+
+              ctx.fillStyle = '#0F172A';
+              ctx.fillText(ent.text, lx + 44, cy + 0.5);
+            });
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // --- Matching True Scalable Vector Graphics (SVG) Generator ---
+      function generatePublicationSVGString() {
+        const layout = buildChartLayout(LOGICAL_W, LOGICAL_H);
+        if (!layout) return null;
+
+        const { W, H, margin, pw, ph, fs, xMode, yMode, yMin, yMax, mapX, mapY, xMajor, xMinor, yMajor, yMinor, series, labels } = layout;
+        const fontFam = escapeHtml(state.plot.fontFamily);
+        const out = [];
+
+        out.push(`<?xml version="1.0" encoding="UTF-8" standalone="no"?>`);
+        out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`);
+        out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#FFFFFF" />`);
+        out.push(`<defs><clipPath id="gpcPlotClip"><rect x="${margin.left}" y="${margin.top}" width="${pw}" height="${ph}" /></clipPath></defs>`);
+
+        if (state.plot.showGrid) {
+          out.push(`<g stroke="#E2E8F0" stroke-width="0.9" stroke-dasharray="3,3">`);
+          for (const xv of xMajor) {
             const px = mapX(xv).toFixed(2);
             out.push(`<line x1="${px}" y1="${margin.top}" x2="${px}" y2="${margin.top + ph}" />`);
           }
-          for (const yv of yMajorTicks) {
+          for (const yv of yMajor) {
             const py = mapY(yv).toFixed(2);
             out.push(`<line x1="${margin.left}" y1="${py}" x2="${margin.left + pw}" y2="${py}" />`);
           }
           out.push(`</g>`);
         }
 
-        // Baseline line at y=0 if applicable
-        if (yMin < 0 && yMax > 0) {
-          const py0 = mapY(0).toFixed(2);
-          out.push(`<line x1="${margin.left}" y1="${py0}" x2="${margin.left + pw}" y2="${py0}" stroke="#94A3B8" stroke-width="1" />`);
-        }
-
-        // Plot Data Curves (Clipped)
-        out.push(`<g clip-path="url(#plotAreaClip)">`);
-
-        const fillAlpha = state.plot.fillAlpha;
-        const lw = state.plot.lineWidth;
+        out.push(`<g clip-path="url(#gpcPlotClip)">`);
         const basePy = mapY(Math.max(yMin, 0)).toFixed(2);
 
-        for (const item of visibleItems) {
-          const pts = item._plotPoints;
+        for (const { item, pts } of series) {
           if (pts.length < 2) continue;
-
-          // Downsample slightly if >2500 pts for ultra-smooth SVG string size while preserving peak precision
-          const step = pts.length > 3000 ? 2 : 1;
-          const coords = [];
-          for (let i = 0; i < pts.length; i += step) {
-            coords.push(`${mapX(pts[i].x).toFixed(2)},${mapY(pts[i].y).toFixed(2)}`);
+          const coords = pts.map(p => `${mapX(p.x).toFixed(2)},${mapY(p.y).toFixed(2)}`);
+          if (state.plot.areaFill && yMode !== 'raw_ri') {
+            const poly = `${mapX(pts[0].x).toFixed(2)},${basePy} ${coords.join(' ')} ${mapX(pts[pts.length - 1].x).toFixed(2)},${basePy}`;
+            out.push(`<polygon points="${poly}" fill="${item.sample.color}" fill-opacity="0.11" />`);
           }
-          if ((pts.length - 1) % step !== 0) {
-            const last = pts[pts.length - 1];
-            coords.push(`${mapX(last.x).toFixed(2)},${mapY(last.y).toFixed(2)}`);
-          }
+          const dashArr = DASH_MAP[item.sample.dash] || [];
+          const dashAttr = dashArr.length ? `stroke-dasharray="${dashArr.join(',')}"` : '';
+          out.push(`<polyline fill="none" stroke="${item.sample.color}" stroke-width="${state.plot.lineWidth}" stroke-linejoin="round" stroke-linecap="round" ${dashAttr} points="${coords.join(' ')}" />`);
 
-          // Area Fill (skip in raw_ri mode)
-          if (fillAlpha > 0 && yMode !== 'raw_ri') {
-            const firstX = mapX(pts[0].x).toFixed(2);
-            const lastX = mapX(pts[pts.length - 1].x).toFixed(2);
-            const polyPts = `${firstX},${basePy} ` + coords.join(' ') + ` ${lastX},${basePy}`;
-            out.push(`<polygon points="${polyPts}" fill="${item.sample.color}" fill-opacity="${fillAlpha}" />`);
-          }
-
-          // Main Chromatogram / MWD Polyline
-          out.push(`<polyline fill="none" stroke="${item.sample.color}" stroke-width="${lw}" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(' ')}" />`);
-
-          // If Raw Signal preview mode, draw dashed baseline segment
-          if (yMode === 'raw_ri' && item.baselineEnds && (xMode === 'rt' || xMode === 'ev')) {
-            const b = item.baselineEnds;
-            const bx0 = xMode === 'ev' ? b.t0 * state.cal.flowRate : b.t0;
-            const bx1 = xMode === 'ev' ? b.t1 * state.cal.flowRate : b.t1;
-            out.push(`<line x1="${mapX(bx0).toFixed(2)}" y1="${mapY(b.y0).toFixed(2)}" x2="${mapX(bx1).toFixed(2)}" y2="${mapY(b.y1).toFixed(2)}" stroke="#E11D48" stroke-width="1.6" stroke-dasharray="5,4" />`);
-            out.push(`<circle cx="${mapX(bx0).toFixed(2)}" cy="${mapY(b.y0).toFixed(2)}" r="3.5" fill="#E11D48" />`);
-            out.push(`<circle cx="${mapX(bx1).toFixed(2)}" cy="${mapY(b.y1).toFixed(2)}" r="3.5" fill="#E11D48" />`);
-          }
-
-          // Vertical Mn / Mw lines
           if (state.plot.showMnMwLines && item.metrics && item.metrics.Mn > 0) {
             if (xMode === 'mw_log' || xMode === 'log_mw') {
-              const xMn = Math.log10(item.metrics.Mn);
-              const xMw = Math.log10(item.metrics.Mw);
-              const pxMn = mapX(xMn).toFixed(2);
-              const pxMw = mapX(xMw).toFixed(2);
-              const lineColorMn = visibleItems.length === 1 ? '#D97706' : item.sample.color;
-              const lineColorMw = visibleItems.length === 1 ? '#DC2626' : item.sample.color;
-              out.push(`<line x1="${pxMn}" y1="${margin.top}" x2="${pxMn}" y2="${margin.top + ph}" stroke="${lineColorMn}" stroke-width="1.4" stroke-dasharray="7,3,2,3" opacity="0.88" />`);
-              out.push(`<line x1="${pxMw}" y1="${margin.top}" x2="${pxMw}" y2="${margin.top + ph}" stroke="${lineColorMw}" stroke-width="1.4" stroke-dasharray="5,4" opacity="0.88" />`);
-            } else if (xMode === 'rt' || xMode === 'ev') {
+              const pxMn = mapX(Math.log10(item.metrics.Mn)).toFixed(2);
+              const pxMw = mapX(Math.log10(item.metrics.Mw)).toFixed(2);
+              const cMn = series.length === 1 ? '#D97706' : item.sample.color;
+              const cMw = series.length === 1 ? '#DC2626' : item.sample.color;
+              out.push(`<line x1="${pxMn}" y1="${margin.top}" x2="${pxMn}" y2="${margin.top + ph}" stroke="${cMn}" stroke-width="1.35" stroke-dasharray="8,3,2,3" opacity="0.85" />`);
+              out.push(`<line x1="${pxMw}" y1="${margin.top}" x2="${pxMw}" y2="${margin.top + ph}" stroke="${cMw}" stroke-width="1.35" stroke-dasharray="5,4" opacity="0.85" />`);
+            } else {
               const xTp = xMode === 'ev' ? item.metrics.tp * state.cal.flowRate : item.metrics.tp;
               const pxTp = mapX(xTp).toFixed(2);
               out.push(`<line x1="${pxTp}" y1="${margin.top}" x2="${pxTp}" y2="${margin.top + ph}" stroke="${item.sample.color}" stroke-width="1.3" stroke-dasharray="5,4" opacity="0.75" />`);
@@ -1327,152 +1657,122 @@
         }
         out.push(`</g>`);
 
-        // Publication 4-Sided Crisp Box Frame & Inward Ticks (Origin / Matplotlib style)
+        // 4-Sided Frame & Ticks
         out.push(`<rect x="${margin.left}" y="${margin.top}" width="${pw}" height="${ph}" fill="none" stroke="#0F172A" stroke-width="1.5" />`);
-
-        // X Minor Ticks (Bottom & Top inward)
         out.push(`<g stroke="#0F172A" stroke-width="1">`);
-        for (const xv of xMinorTicks) {
+        for (const xv of xMinor) {
           const px = mapX(xv).toFixed(2);
-          out.push(`<line x1="${px}" y1="${margin.top + ph}" x2="${px}" y2="${margin.top + ph - 4}" />`);
-          out.push(`<line x1="${px}" y1="${margin.top}" x2="${px}" y2="${margin.top + 4}" />`);
+          out.push(`<line x1="${px}" y1="${margin.top + ph}" x2="${px}" y2="${margin.top + ph - 4.2}" />`);
+          out.push(`<line x1="${px}" y1="${margin.top}" x2="${px}" y2="${margin.top + 4.2}" />`);
         }
-        // Y Minor Ticks (Left & Right inward)
-        for (const yv of yMinorTicks) {
+        for (const yv of yMinor) {
           const py = mapY(yv).toFixed(2);
-          out.push(`<line x1="${margin.left}" y1="${py}" x2="${margin.left + 4}" y2="${py}" />`);
-          out.push(`<line x1="${margin.left + pw}" y1="${py}" x2="${margin.left + pw - 4}" y2="${py}" />`);
+          out.push(`<line x1="${margin.left}" y1="${py}" x2="${margin.left + 4.2}" y2="${py}" />`);
+          out.push(`<line x1="${margin.left + pw}" y1="${py}" x2="${margin.left + pw - 4.2}" y2="${py}" />`);
         }
         out.push(`</g>`);
 
-        // X Major Ticks & Labels
-        out.push(`<g font-family="Inter, Arial, Helvetica, sans-serif" font-size="${fs}" fill="#0F172A">`);
-        for (const xv of xMajorTicks) {
+        out.push(`<g font-family="${fontFam}" font-size="${fs}" fill="#0F172A">`);
+        for (const xv of xMajor) {
           const px = mapX(xv).toFixed(2);
-          out.push(`<line x1="${px}" y1="${margin.top + ph}" x2="${px}" y2="${margin.top + ph - 7.5}" stroke="#0F172A" stroke-width="1.3" />`);
-          out.push(`<line x1="${px}" y1="${margin.top}" x2="${px}" y2="${margin.top + 7.5}" stroke="#0F172A" stroke-width="1.3" />`);
-
-          if (xMode === 'mw_log') {
+          out.push(`<line x1="${px}" y1="${margin.top + ph}" x2="${px}" y2="${margin.top + ph - 8}" stroke="#0F172A" stroke-width="1.35" />`);
+          out.push(`<line x1="${px}" y1="${margin.top}" x2="${px}" y2="${margin.top + 8}" stroke="#0F172A" stroke-width="1.35" />`);
+          if (xMode === 'mw_log' && Number.isInteger(xv)) {
             out.push(`<text x="${px}" y="${margin.top + ph + fs + 10}" text-anchor="middle">10<tspan baseline-shift="super" font-size="${Math.round(fs * 0.72)}">${xv}</tspan></text>`);
           } else {
-            const lbl = Number.isInteger(xv) ? xv.toString() : (+xv.toFixed(2)).toString();
-            out.push(`<text x="${px}" y="${margin.top + ph + fs + 9}" text-anchor="middle">${lbl}</text>`);
+            const lbl = xMode === 'mw_log'
+              ? Math.round(Math.pow(10, xv)).toLocaleString()
+              : (Number.isInteger(xv) ? String(xv) : (+xv.toFixed(2)).toString());
+            out.push(`<text x="${px}" y="${margin.top + ph + fs + 9}" text-anchor="middle">${escapeHtml(lbl)}</text>`);
           }
         }
 
-        // Y Major Ticks & Labels
-        for (const yv of yMajorTicks) {
+        const ySpan = yMax - yMin;
+        for (const yv of yMajor) {
           const py = mapY(yv).toFixed(2);
-          out.push(`<line x1="${margin.left}" y1="${py}" x2="${margin.left + 7.5}" y2="${py}" stroke="#0F172A" stroke-width="1.3" />`);
-          out.push(`<line x1="${margin.left + pw}" y1="${py}" x2="${margin.left + pw - 7.5}" y2="${py}" stroke="#0F172A" stroke-width="1.3" />`);
-
-          let yLbl = '';
-          if (Math.abs(yv) < 1e-9) yLbl = '0.0';
-          else if (yMax <= 2.5) yLbl = yv.toFixed(1);
-          else if (yMax <= 20) yLbl = Number.isInteger(yv) ? yv.toFixed(1) : (+yv.toFixed(2)).toString();
-          else yLbl = Math.round(yv).toString();
-
-          out.push(`<text x="${margin.left - 10}" y="${(+py + fs * 0.35).toFixed(2)}" text-anchor="end">${yLbl}</text>`);
+          out.push(`<line x1="${margin.left}" y1="${py}" x2="${margin.left + 8}" y2="${py}" stroke="#0F172A" stroke-width="1.35" />`);
+          out.push(`<line x1="${margin.left + pw}" y1="${py}" x2="${margin.left + pw - 8}" y2="${py}" stroke="#0F172A" stroke-width="1.35" />`);
+          out.push(`<text x="${margin.left - 10}" y="${(+py + fs * 0.35).toFixed(2)}" text-anchor="end">${escapeHtml(formatYTickLabel(yv, ySpan))}</text>`);
         }
 
-        // Axis Titles
-        const finalXLabel = state.plot.customXLabel.trim() || defaults.xLabel;
-        const finalYLabel = state.plot.customYLabel.trim() || defaults.yLabel;
+        out.push(`<text x="${margin.left + pw / 2}" y="${H - 16}" text-anchor="middle" font-weight="bold" font-size="${fs + 1.5}">${escapeHtml(labels.xLabel)}</text>`);
+        out.push(`<text transform="translate(24, ${margin.top + ph / 2}) rotate(-90)" text-anchor="middle" font-weight="bold" font-size="${fs + 1.5}">${escapeHtml(labels.yLabel)}</text>`);
 
-        out.push(`<text x="${margin.left + pw / 2}" y="${H - 16}" text-anchor="middle" font-weight="600" font-size="${fs + 1.5}">${escapeXml(finalXLabel)}</text>`);
-        out.push(`<text transform="translate(24, ${margin.top + ph / 2}) rotate(-90)" text-anchor="middle" font-weight="600" font-size="${fs + 1.5}">${escapeXml(finalYLabel)}</text>`);
-
-        if (hasTitle) {
-          out.push(`<text x="${margin.left + pw / 2}" y="30" text-anchor="middle" font-weight="700" font-size="${fs + 3}">${escapeXml(state.plot.customTitle.trim())}</text>`);
-        }
-        out.push(`</g>`);
-
-        // Legend Box
+        // SVG Legend
         if (state.plot.legendPos !== 'none') {
-          const legendEntries = [];
-          for (const item of visibleItems) {
-            legendEntries.push({
-              type: 'solid',
-              color: item.sample.color,
-              label: `${item.sample.name}${visibleItems.length > 1 && item.metrics ? ` (Mw=${Math.round(item.metrics.Mw).toLocaleString()}, Đ=${item.metrics.PDI.toFixed(2)})` : ''}`
-            });
+          const entries = [];
+          for (const { item } of series) {
+            const m = item.metrics;
+            const suffix = series.length > 1 && m ? ` (Mw=${Math.round(m.Mw).toLocaleString()}, PDI=${m.PDI.toFixed(2)})` : '';
+            entries.push({ color: item.sample.color, dash: DASH_MAP[item.sample.dash] || [], lw: state.plot.lineWidth, text: `${item.sample.name}${suffix}` });
           }
-          if (visibleItems.length === 1 && state.plot.showMnMwLines && visibleItems[0].metrics) {
-            const m = visibleItems[0].metrics;
+          if (series.length === 1 && state.plot.showMnMwLines && series[0].item.metrics) {
+            const m = series[0].item.metrics;
             if (xMode === 'mw_log' || xMode === 'log_mw') {
-              legendEntries.push({ type: 'dashdot', color: '#D97706', label: `Mn = ${Math.round(m.Mn).toLocaleString()} g/mol` });
-              legendEntries.push({ type: 'dashed', color: '#DC2626', label: `Mw = ${Math.round(m.Mw).toLocaleString()} g/mol` });
+              entries.push({ color: '#D97706', dash: [8, 3, 2, 3], lw: 1.5, text: `Mn = ${Math.round(m.Mn).toLocaleString()} g/mol` });
+              entries.push({ color: '#DC2626', dash: [5, 4], lw: 1.5, text: `Mw = ${Math.round(m.Mw).toLocaleString()} g/mol` });
             } else {
-              legendEntries.push({ type: 'dashed', color: visibleItems[0].sample.color, label: `Peak RT = ${m.tp.toFixed(3)} min` });
+              entries.push({ color: series[0].item.sample.color, dash: [5, 4], lw: 1.5, text: `Peak tp = ${m.tp.toFixed(3)} min` });
             }
           }
+          if (entries.length > 0) {
+            const lFs = Math.max(11, fs - 1);
+            const rowH = lFs + 8;
+            const maxChars = Math.max(...entries.map(e => e.text.length), 14);
+            const boxW = Math.min(pw * 0.62, maxChars * (lFs * 0.56) + 56);
+            const boxH = entries.length * rowH + 14;
+            let lx = margin.left + pw - boxW - 14;
+            let ly = margin.top + 14;
+            if (state.plot.legendPos === 'top-left') lx = margin.left + 14;
+            else if (state.plot.legendPos === 'mid-right') ly = margin.top + (ph - boxH) / 2;
 
-          const rowH = fs + 8;
-          const maxChars = Math.max(...legendEntries.map(e => e.label.length), 14);
-          const boxW = Math.min(pw * 0.52, Math.max(185, maxChars * (fs * 0.56) + 46));
-          const boxH = legendEntries.length * rowH + 14;
-          const lx = state.plot.legendPos === 'top-left' ? margin.left + 14 : margin.left + pw - boxW - 14;
-          const ly = margin.top + 14;
-
-          out.push(`<g font-family="Inter, Arial, sans-serif" font-size="${fs - 1}">`);
-          out.push(`<rect x="${lx}" y="${ly}" width="${boxW}" height="${boxH}" rx="5" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="1" />`);
-          legendEntries.forEach((ent, idx) => {
-            const cy = ly + 16 + idx * rowH;
-            let dashAttr = '';
-            if (ent.type === 'dashed') dashAttr = 'stroke-dasharray="5,4"';
-            else if (ent.type === 'dashdot') dashAttr = 'stroke-dasharray="7,3,2,3"';
-            const strokeW = ent.type === 'solid' ? lw : 1.6;
-            out.push(`<line x1="${lx + 10}" y1="${cy - 4}" x2="${lx + 34}" y2="${cy - 4}" stroke="${ent.color}" stroke-width="${strokeW}" ${dashAttr} />`);
-            out.push(`<text x="${lx + 42}" y="${cy}" fill="#0F172A" font-weight="500">${escapeXml(ent.label)}</text>`);
-          });
-          out.push(`</g>`);
+            out.push(`<rect x="${lx}" y="${ly}" width="${boxW}" height="${boxH}" rx="5" fill="#FFFFFF" fill-opacity="0.93" stroke="#CBD5E1" stroke-width="1" />`);
+            entries.forEach((ent, idx) => {
+              const cy = ly + 13 + idx * rowH;
+              const dAttr = ent.dash.length ? `stroke-dasharray="${ent.dash.join(',')}"` : '';
+              out.push(`<line x1="${lx + 11}" y1="${cy}" x2="${lx + 37}" y2="${cy}" stroke="${ent.color}" stroke-width="${ent.lw}" ${dAttr} />`);
+              out.push(`<text x="${lx + 44}" y="${(cy + lFs * 0.35).toFixed(2)}" font-size="${lFs}">${escapeHtml(ent.text)}</text>`);
+            });
+          }
         }
 
-        // Annotation Info Box (Calibration + Primary Metrics)
-        if (state.plot.showInfoBox && visibleItems[0] && visibleItems[0].metrics) {
-          const m = visibleItems[0].metrics;
-          const infoLines = [
-            `${state.cal.stdName || 'PS'} Calibration: ${formatCalibrationFormulaPlain()}`,
-            `Mp = ${Math.round(m.Mp).toLocaleString()} g/mol (tp = ${m.tp.toFixed(2)} min)`,
-            `Mn = ${Math.round(m.Mn).toLocaleString()} | Mw = ${Math.round(m.Mw).toLocaleString()} g/mol`,
-            `PDI (Mw/Mn) = ${m.PDI.toFixed(3)}`
-          ];
-          const iRowH = fs + 5;
-          const iBoxW = Math.max(245, (fs - 1.5) * 23.5);
-          const iBoxH = infoLines.length * iRowH + 14;
-          // Place opposite to legend to avoid collision
-          const ix = state.plot.legendPos === 'top-left' ? margin.left + pw - iBoxW - 14 : margin.left + 14;
-          const iy = margin.top + 14;
-
-          out.push(`<g font-family="Inter, Arial, sans-serif" font-size="${fs - 1.5}">`);
-          out.push(`<rect x="${ix}" y="${iy}" width="${iBoxW}" height="${iBoxH}" rx="5" fill="#F8FAFC" fill-opacity="0.93" stroke="#CBD5E1" stroke-width="1" />`);
-          infoLines.forEach((line, idx) => {
-            const ty = iy + 16 + idx * iRowH;
-            const weight = idx === 0 ? '600' : '400';
-            const color = idx === 0 ? '#0F766E' : '#1E293B';
-            out.push(`<text x="${ix + 11}" y="${ty}" fill="${color}" font-weight="${weight}">${escapeXml(line)}</text>`);
-          });
-          out.push(`</g>`);
-        }
-
-        svg.innerHTML = out.join('\n');
+        out.push(`</g></svg>`);
+        return out.join('\n');
       }
 
-      // --- Render Sample List & Summary Table ---
+      // --- UI State Synchronization ---
+      function formatCalibrationString() {
+        const { c0, c1, c2, c3 } = state.cal;
+        let s = `log₁₀M = ${c0.toFixed(3)}`;
+        s += c1 >= 0 ? ` + ${c1.toFixed(4)}·t` : ` - ${Math.abs(c1).toFixed(4)}·t`;
+        if (Math.abs(c2) > 1e-10) s += c2 >= 0 ? ` + ${c2.toExponential(3)}·t²` : ` - ${Math.abs(c2).toExponential(3)}·t²`;
+        if (Math.abs(c3) > 1e-10) s += c3 >= 0 ? ` + ${c3.toExponential(3)}·t³` : ` - ${Math.abs(c3).toExponential(3)}·t³`;
+        return s;
+      }
+
       function renderSampleList() {
         const container = document.getElementById('sampleListContainer');
-        if (state.samples.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">불러온 시료가 없습니다.</p>`;
+        const hasSamples = state.samples.length > 0;
+        document.getElementById('btnClearSamples').disabled = !hasSamples;
+        document.getElementById('btnAutoFullWindow').disabled = !hasSamples;
+
+        if (!hasSamples) {
+          container.innerHTML = `<div class="text-xs text-slate-400 text-center py-2.5 bg-white border border-slate-200/70 rounded-lg">업로드된 GPC 파일이 없습니다.</div>`;
           return;
         }
 
         container.innerHTML = state.samples.map((smp, idx) => `
-          <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 shadow-2xs">
-            <input type="checkbox" data-action="toggle-vis" data-idx="${idx}" ${smp.visible ? 'checked' : ''} class="accent-teal-700 rounded cursor-pointer" title="그래프 표시 켜기/끄기" />
-            <input type="color" data-action="pick-color" data-idx="${idx}" value="${smp.color}" class="w-5 h-5 rounded border-0 cursor-pointer bg-transparent p-0" title="곡선 색상 변경" />
-            <input type="text" data-action="edit-name" data-idx="${idx}" value="${escapeXml(smp.name)}" class="flex-1 min-w-0 text-xs font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-teal-600 focus:outline-none px-1 py-0.5" title="클릭하여 시료명 수정" />
-            <span class="text-[10px] text-slate-400 font-mono shrink-0">${smp.points.length.toLocaleString()} pts</span>
-            <button type="button" data-action="remove-sample" data-idx="${idx}" class="text-slate-400 hover:text-rose-600 p-1 rounded transition" title="시료 삭제">
+          <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1.5 shadow-2xs">
+            <input type="checkbox" data-action="toggle-vis" data-idx="${idx}" ${smp.visible ? 'checked' : ''} class="accent-teal-700 rounded cursor-pointer shrink-0" title="표시/숨기기" />
+            <input type="color" data-action="pick-color" data-idx="${idx}" value="${smp.color}" class="w-5 h-5 rounded border-0 cursor-pointer bg-transparent p-0 shrink-0" title="곡선 색상" />
+            <input type="text" data-action="edit-name" data-idx="${idx}" value="${escapeHtml(smp.name)}" class="flex-1 min-w-0 text-xs font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-teal-600 focus:outline-none px-1 py-0.5" title="범례 이름 편집" />
+            <select data-action="pick-dash" data-idx="${idx}" class="text-[11px] bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-slate-700 shrink-0" title="선 스타일">
+              <option value="solid" ${smp.dash === 'solid' ? 'selected' : ''}>실선</option>
+              <option value="dashed" ${smp.dash === 'dashed' ? 'selected' : ''}>파선</option>
+              <option value="dashdot" ${smp.dash === 'dashdot' ? 'selected' : ''}>일점쇄선</option>
+              <option value="dotted" ${smp.dash === 'dotted' ? 'selected' : ''}>점선</option>
+            </select>
+            <button type="button" data-action="remove-sample" data-idx="${idx}" class="text-slate-400 hover:text-rose-600 p-1 rounded transition shrink-0" title="시료 제거">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -1481,27 +1781,63 @@
         `).join('');
       }
 
+      function syncWorkspaceAndButtons() {
+        const hasFiles = state.samples.length > 0;
+        const hasValidSlices = state.processed.some(p => p.slices.length >= 2);
+        const hasVisiblePlot = state.processed.some(p => p.sample.visible && p.slices.length >= 2);
+
+        // Toggle Empty State vs Canvas
+        document.getElementById('emptyStateGuide').classList.toggle('hidden', hasFiles);
+        document.getElementById('canvasContainer').classList.toggle('hidden', !hasFiles);
+
+        // Enable/Disable Export Buttons strictly based on loaded user files
+        document.getElementById('btnExportPNG300').disabled = !hasVisiblePlot;
+        document.getElementById('btnExportPNG600').disabled = !hasVisiblePlot;
+        document.getElementById('btnExportSVG').disabled = !hasVisiblePlot;
+        document.getElementById('btnExportExcel').disabled = !hasValidSlices;
+        document.getElementById('btnCopyTable').disabled = !state.processed.some(p => p.metrics !== null);
+
+        const dot = document.getElementById('statusDot');
+        const badge = document.getElementById('activeAxisBadge');
+        if (!hasFiles) {
+          dot.className = 'inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-slate-300';
+          badge.textContent = '파일 대기 중';
+        } else {
+          dot.className = 'inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-teal-500';
+          const lbls = getDefaultLabels();
+          badge.textContent = `X: ${lbls.xLabel} | Y: ${lbls.yLabel}`;
+        }
+
+        document.getElementById('calEquationSummaryText').textContent =
+          `적용 검량선 (${state.cal.stdName || 'PS'} 기준): ${formatCalibrationString()} | 분석 구간: ${state.window.start} ~ ${state.window.end} min`;
+      }
+
       function renderMetricsTable() {
         const tbody = document.getElementById('metricsTableBody');
-        if (state.processed.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400 font-sans">시료 데이터를 추가하면 분자량 계산 결과가 여기에 표시됩니다.</td></tr>`;
+        if (state.samples.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-6 text-center text-slate-400 font-sans">
+                업로드된 시료가 없습니다. 파일을 추가하면 M<sub>p</sub>, M<sub>n</sub>, M<sub>w</sub>, M<sub>z</sub>, PDI가 자동 산출됩니다.
+              </td>
+            </tr>`;
           return;
         }
 
         tbody.innerHTML = state.processed.map(item => {
           const m = item.metrics;
-          if (!m || m.Mn <= 0) {
+          if (!m) {
             return `
               <tr>
-                <td class="py-2.5 px-3 font-sans font-semibold text-slate-700">${escapeXml(item.sample.name)}</td>
-                <td colspan="7" class="py-2.5 px-3 text-center text-rose-600 font-sans">선택한 분석 구간(${state.window.start}–${state.window.end} min) 내 유효한 양(+)의 피크 신호가 없습니다.</td>
+                <td class="py-2.5 px-3 font-sans font-semibold text-slate-700">${escapeHtml(item.sample.name)}</td>
+                <td colspan="6" class="py-2.5 px-3 text-center text-rose-600 font-sans">지정된 분석/적분 구간 내 유효한 양(+)의 피크 데이터가 없습니다. 구간을 확인해 주세요.</td>
               </tr>`;
           }
           return `
             <tr class="hover:bg-slate-50 transition">
               <td class="py-2.5 px-3 font-sans font-semibold text-slate-800 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.sample.color}"></span>
-                ${escapeXml(item.sample.name)}
+                ${escapeHtml(item.sample.name)}
               </td>
               <td class="py-2.5 px-3 text-right">${m.tp.toFixed(3)}</td>
               <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${Math.round(m.Mp).toLocaleString()}</td>
@@ -1509,69 +1845,36 @@
               <td class="py-2.5 px-3 text-right text-rose-700 font-semibold">${Math.round(m.Mw).toLocaleString()}</td>
               <td class="py-2.5 px-3 text-right">${Math.round(m.Mz).toLocaleString()}</td>
               <td class="py-2.5 px-3 text-right font-bold text-teal-800">${m.PDI.toFixed(3)}</td>
-              <td class="py-2.5 px-3 text-right text-slate-500">${m.peakHeight.toFixed(2)}</td>
-            </tr>
-          `;
+            </tr>`;
         }).join('');
       }
 
-      function recalculateAndRender() {
-        state.processed = state.samples.map(smp => computeSampleMWD(smp));
+      function recalculateAll() {
+        state.processed = state.samples.map(s => computeSampleConversion(s));
+        syncWorkspaceAndButtons();
         renderMetricsTable();
-        renderPublicationSVG();
-      }
-
-      // --- Presets Management (localStorage) ---
-      const STORAGE_KEY = 'gpc_mwd_custom_presets_v1';
-      function loadPresets() {
-        let userPresets = [];
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) userPresets = JSON.parse(saved);
-        } catch (e) {
-          userPresets = [];
+        if (state.samples.length > 0) {
+          drawChartOnCanvas(document.getElementById('gpcCanvas'), null, true);
         }
-        state.presets = [...DEFAULT_PRESETS, ...userPresets];
-        renderPresetSelect();
       }
 
-      function renderPresetSelect(selectedId) {
-        const sel = document.getElementById('presetSelect');
-        sel.innerHTML = state.presets.map(p =>
-          `<option value="${escapeXml(p.id)}" ${p.id === selectedId ? 'selected' : ''}>${p.builtin ? '[기본] ' : '[저장됨] '}${escapeXml(p.name)}</option>`
-        ).join('');
+      function redrawPlotOnly() {
+        syncWorkspaceAndButtons();
+        if (state.samples.length > 0) {
+          drawChartOnCanvas(document.getElementById('gpcCanvas'), null, true);
+        }
       }
 
-      function applyPresetById(id) {
-        const found = state.presets.find(p => p.id === id);
-        if (!found) return;
-        state.cal.c0 = found.c0;
-        state.cal.c1 = found.c1;
-        state.cal.c2 = found.c2;
-        state.cal.c3 = found.c3;
-        state.cal.stdName = found.std || 'PS';
-        state.cal.flowRate = found.flow || 1.0;
-
-        document.getElementById('calC0').value = found.c0;
-        document.getElementById('calC1').value = found.c1;
-        document.getElementById('calC2').value = found.c2;
-        document.getElementById('calC3').value = found.c3;
-        document.getElementById('calStdName').value = state.cal.stdName;
-        document.getElementById('flowRateInput').value = state.cal.flowRate;
-
-        recalculateAndRender();
-      }
-
-      // --- Standard Table Rendering ---
+      // --- Standard Fitting Table UI ---
       function renderStdTable() {
         const tbody = document.getElementById('stdTableBody');
-        tbody.innerHTML = state.stdPoints.map((pt, idx) => `
+        tbody.innerHTML = state.stdRows.map((row, idx) => `
           <tr>
             <td class="p-1.5">
-              <input type="number" step="any" data-std-field="rt" data-idx="${idx}" value="${pt.rt}" class="w-full font-mono bg-slate-50 border border-slate-200 rounded px-2 py-1 focus:bg-white focus:outline-none focus:border-teal-600" />
+              <input type="number" step="any" data-std-field="rt" data-idx="${idx}" value="${escapeHtml(row.rt)}" placeholder="예: 12.45" class="w-full font-mono bg-slate-50 border border-slate-200 rounded px-2 py-1 focus:bg-white focus:outline-none focus:border-teal-600" />
             </td>
             <td class="p-1.5">
-              <input type="number" step="any" data-std-field="mp" data-idx="${idx}" value="${pt.mp}" class="w-full font-mono bg-slate-50 border border-slate-200 rounded px-2 py-1 focus:bg-white focus:outline-none focus:border-teal-600" />
+              <input type="number" step="any" data-std-field="mp" data-idx="${idx}" value="${escapeHtml(row.mp)}" placeholder="예: 120000" class="w-full font-mono bg-slate-50 border border-slate-200 rounded px-2 py-1 focus:bg-white focus:outline-none focus:border-teal-600" />
             </td>
             <td class="p-1.5 text-center">
               <button type="button" data-std-del="${idx}" class="text-slate-400 hover:text-rose-600 p-1">✕</button>
@@ -1580,86 +1883,115 @@
         `).join('');
       }
 
-      // --- Exports: High-DPI PNG, Vector SVG, Multi-Sheet Excel (.xlsx), CSV ---
-      function exportGraphSVG() {
-        const svgEl = document.getElementById('gpcSvg');
-        const serializer = new XMLSerializer();
-        let source = serializer.serializeToString(svgEl);
-        if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
-          source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      // --- Presets in localStorage ---
+      const PRESET_STORAGE_KEY = 'gpc_mwd_presets_clean_v2';
+      function loadPresets() {
+        let saved = [];
+        try {
+          const raw = localStorage.getItem(PRESET_STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {
+          saved = [];
         }
-        const blob = new Blob(['<?xml version="1.0" standalone="no"?>\r\n' + source], { type: 'image/svg+xml;charset=utf-8' });
-        triggerDownload(blob, `GPC_MWD_Graph_${getTimestampStr()}.svg`);
-        showToast('논문 편집용 벡터 SVG 이미지가 다운로드되었습니다.');
+        state.presets = [...BUILTIN_PRESETS, ...saved];
+        renderPresetOptions();
       }
 
-      function exportGraphPNG(dpi = 300) {
-        const svgEl = document.getElementById('gpcSvg');
-        const serializer = new XMLSerializer();
-        const svgStr = serializer.serializeToString(svgEl);
-        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
-
-        // Scale relative to 96 base screen DPI (e.g., 300 DPI -> ~3.125x, 600 DPI -> 6.25x)
-        const scale = dpi / 96;
-        const baseW = 920;
-        const baseH = 540;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(baseW * scale);
-        canvas.height = Math.round(baseH * scale);
-        const ctx = canvas.getContext('2d');
-
-        const img = new Image();
-        img.onload = function () {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          URL.revokeObjectURL(url);
-          canvas.toBlob((pngBlob) => {
-            if (pngBlob) {
-              triggerDownload(pngBlob, `GPC_MWD_Graph_${dpi}DPI_${getTimestampStr()}.png`);
-              showToast(`${dpi} DPI 고해상도 PNG 그래프가 저장되었습니다.`);
-            }
-          }, 'image/png');
-        };
-        img.onerror = function () {
-          URL.revokeObjectURL(url);
-          showToast('PNG 변환 중 오류가 발생했습니다.', true);
-        };
-        img.src = url;
+      function renderPresetOptions(selectedId) {
+        const sel = document.getElementById('presetSelect');
+        sel.innerHTML = state.presets.map(p =>
+          `<option value="${escapeHtml(p.id)}" ${p.id === selectedId ? 'selected' : ''}>${p.builtin ? '[기본] ' : '[저장됨] '}${escapeHtml(p.name)}</option>`
+        ).join('');
       }
 
-      function exportConvertedExcel() {
-        const activeItems = state.processed.filter(p => p.slices.length > 0);
-        if (activeItems.length === 0) {
-          showToast('내보낼 변환 데이터가 없습니다.', true);
-          return;
-        }
+      function applyPreset(id) {
+        const p = state.presets.find(item => item.id === id);
+        if (!p) return;
+        state.cal.c0 = p.c0;
+        state.cal.c1 = p.c1;
+        state.cal.c2 = p.c2;
+        state.cal.c3 = p.c3;
+        state.cal.stdName = p.std || 'PS';
+        state.cal.flowRate = p.flow || 1.0;
 
+        document.getElementById('calC0').value = p.c0;
+        document.getElementById('calC1').value = p.c1;
+        document.getElementById('calC2').value = p.c2;
+        document.getElementById('calC3').value = p.c3;
+        document.getElementById('calStdName').value = state.cal.stdName;
+        document.getElementById('flowRateInput').value = state.cal.flowRate;
+        recalculateAll();
+      }
+
+      // --- One-Click Deliverables Export ---
+      function getTimestamp() {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 200);
+      }
+
+      function exportPNG(dpi) {
+        if (state.samples.length === 0) return;
+        const offCanvas = document.createElement('canvas');
+        const scale = dpi / 96; // 300 DPI -> 3.125x, 600 DPI -> 6.25x
+        drawChartOnCanvas(offCanvas, scale, false);
+        offCanvas.toBlob((blob) => {
+          if (blob) {
+            downloadBlob(blob, `GPC_MWD_${dpi}DPI_${getTimestamp()}.png`);
+            showToast(`${dpi} DPI 고해상도 논문용 PNG 이미지가 저장되었습니다.`);
+          }
+        }, 'image/png');
+      }
+
+      function exportSVG() {
+        const svgStr = generatePublicationSVGString();
+        if (!svgStr) return;
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        downloadBlob(blob, `GPC_MWD_Vector_${getTimestamp()}.svg`);
+        showToast('Illustrator / PPT 편집용 SVG 벡터 파일이 저장되었습니다.');
+      }
+
+      function exportExcelWorkbook() {
+        const validItems = state.processed.filter(p => p.slices.length >= 2);
+        if (validItems.length === 0) return;
         if (typeof XLSX === 'undefined') {
-          exportConvertedCSV();
+          showToast('엑셀 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.', true);
           return;
         }
 
         const wb = XLSX.utils.book_new();
 
-        // Sheet 1: Summary & Calibration Info
-        const summaryAoA = [
-          ['GPC 분자량 분포(MWD) 변환 리포트'],
+        // Sheet 1: Summary
+        const summaryRows = [
+          ['GPC 분자량 분포(MWD) 변환 요약 리포트'],
           ['생성 일시', new Date().toLocaleString('ko-KR')],
-          ['검량선 수식', formatCalibrationFormulaPlain()],
+          ['검량선 수식', formatCalibrationString()],
           ['표준시료 기준', state.cal.stdName || 'PS'],
-          ['계수 (C0, C1, C2, C3)', state.cal.c0, state.cal.c1, state.cal.c2, state.cal.c3],
-          ['유속 (mL/min)', state.cal.flowRate],
-          ['베이스라인 보정 구간 (min)', `${state.window.start} ~ ${state.window.end}`],
+          ['다항식 계수 (C0, C1, C2, C3)', state.cal.c0, state.cal.c1, state.cal.c2, state.cal.c3],
+          ['유속 Flow Rate (mL/min)', state.cal.flowRate],
+          ['분석 구간 (min)', `${state.window.start} ~ ${state.window.end}`],
+          ['베이스라인 보정 방식', state.window.baselineMode],
           [],
-          ['시료명 (Sample)', '원본 파일명', '피크 시간 tp (min)', 'Mp (g/mol)', 'Mn (g/mol)', 'Mw (g/mol)', 'Mz (g/mol)', 'PDI (Mw/Mn)', '순수 피크 높이 (μRIU)']
+          ['시료명 (Sample)', '원본 파일명', 'Peak RT tp (min)', 'Mp (g/mol)', 'Mn (g/mol)', 'Mw (g/mol)', 'Mz (g/mol)', 'PDI (Mw/Mn)']
         ];
 
-        for (const item of activeItems) {
+        for (const item of validItems) {
           const m = item.metrics;
           if (m) {
-            summaryAoA.push([
+            summaryRows.push([
               item.sample.name,
               item.sample.fileName,
               +m.tp.toFixed(4),
@@ -1667,42 +1999,43 @@
               Math.round(m.Mn),
               Math.round(m.Mw),
               Math.round(m.Mz),
-              +m.PDI.toFixed(4),
-              +m.peakHeight.toFixed(4)
+              +m.PDI.toFixed(4)
             ]);
+          } else {
+            summaryRows.push([item.sample.name, item.sample.fileName, '-', '-', '-', '-', '-', '-']);
           }
         }
 
-        const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoA);
-        wsSummary['!cols'] = [
-          { wch: 22 }, { wch: 28 }, { wch: 16 }, { wch: 14 },
-          { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 18 }
+        const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
+        wsSum['!cols'] = [
+          { wch: 22 }, { wch: 28 }, { wch: 16 }, { wch: 15 },
+          { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 14 }
         ];
-        XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary_Metrics');
+        XLSX.utils.book_append_sheet(wb, wsSum, 'Summary');
 
-        // Per-sample converted slice sheets
-        const usedSheetNames = new Set(['Summary_Metrics']);
-        activeItems.forEach((item, idx) => {
-          let cleanName = item.sample.name.replace(/[\\/?*[\]:]/g, '_').slice(0, 25) || `Sample_${idx + 1}`;
-          if (usedSheetNames.has(cleanName)) cleanName = `${cleanName}_${idx + 1}`;
-          usedSheetNames.add(cleanName);
+        // Individual Sample Sheets
+        const usedNames = new Set(['Summary']);
+        validItems.forEach((item, idx) => {
+          let sheetName = item.sample.name.replace(/[\\/?*[\]:]/g, '_').slice(0, 26) || `Sample_${idx + 1}`;
+          if (usedNames.has(sheetName)) sheetName = `${sheetName}_${idx + 1}`;
+          usedNames.add(sheetName);
 
-          const dataAoA = [[
+          const rows = [[
             'Retention Time (min)',
             'Elution Volume (mL)',
-            'Raw Signal (μRIU)',
-            'Linear Baseline (μRIU)',
-            'Corrected Signal h(t)',
-            'Normalized Intensity [Max=1]',
-            'log10(M)',
-            'Molecular Weight, M (g/mol)',
-            '|d(log10M)/dt|',
-            'Area-Normalized dw/d(logM)',
+            'Raw Signal',
+            'Baseline',
+            'Corrected RI h(t)',
+            'Normalized Intensity',
+            'log10(MW)',
+            'Molecular Weight M (g/mol)',
+            '|d(logM)/dt|',
+            'Area-Norm dw/d(logM)',
             'Normalized dw/d(logM) [Max=1]'
           ]];
 
           for (const s of item.slices) {
-            dataAoA.push([
+            rows.push([
               +s.t.toFixed(5),
               +s.ev.toFixed(5),
               +s.rawY.toFixed(6),
@@ -1717,149 +2050,97 @@
             ]);
           }
 
-          const wsData = XLSX.utils.aoa_to_sheet(dataAoA);
-          wsData['!cols'] = new Array(11).fill({ wch: 22 });
-          XLSX.utils.book_append_sheet(wb, wsData, cleanName);
+          const ws = XLSX.utils.aoa_to_sheet(rows);
+          ws['!cols'] = new Array(11).fill({ wch: 22 });
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
         });
 
-        XLSX.writeFile(wb, `GPC_MWD_Converted_${getTimestampStr()}.xlsx`);
-        showToast('변환된 전체 데이터 및 요약표가 엑셀(.xlsx)로 저장되었습니다.');
+        XLSX.writeFile(wb, `GPC_MWD_Converted_${getTimestamp()}.xlsx`);
+        showToast('변환된 분자량 분포 엑셀(.xlsx) 파일이 생성되었습니다.');
       }
 
-      function exportConvertedCSV() {
-        const activeItems = state.processed.filter(p => p.slices.length > 0);
-        if (activeItems.length === 0) {
-          showToast('내보낼 변환 데이터가 없습니다.', true);
-          return;
-        }
-        const lines = [];
-        lines.push(`# GPC MWD Converted Data | Calibration: ${formatCalibrationFormulaPlain()}`);
-        for (const item of activeItems) {
-          const m = item.metrics;
-          if (m) {
-            lines.push(`# Sample: ${item.sample.name}, tp=${m.tp.toFixed(3)} min, Mp=${Math.round(m.Mp)}, Mn=${Math.round(m.Mn)}, Mw=${Math.round(m.Mw)}, Mz=${Math.round(m.Mz)}, PDI=${m.PDI.toFixed(3)}`);
-          }
-        }
-        lines.push('Sample,Retention_Time_min,Elution_Volume_mL,Raw_Signal_uRIU,Baseline_uRIU,Corrected_RI,Normalized_Intensity,log10_M,Molecular_Weight_g_mol,Area_Norm_dw_dlogM,Normalized_dw_dlogM_Max1');
-
-        for (const item of activeItems) {
-          const sName = `"${item.sample.name.replace(/"/g, '""')}"`;
-          for (const s of item.slices) {
-            lines.push([
-              sName,
-              s.t.toFixed(5),
-              s.ev.toFixed(5),
-              s.rawY.toFixed(6),
-              s.baseY.toFixed(6),
-              s.h.toFixed(6),
-              s.normInt.toFixed(6),
-              s.logM.toFixed(6),
-              s.M.toFixed(2),
-              s.areaDwDlogM.toFixed(6),
-              s.normDwDlogM.toFixed(6)
-            ].join(','));
-          }
-        }
-
-        // Add UTF-8 BOM so Excel opens Korean text cleanly
-        const csvBlob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-        triggerDownload(csvBlob, `GPC_MWD_Converted_${getTimestampStr()}.csv`);
-        showToast('변환된 CSV 데이터 파일이 저장되었습니다.');
-      }
-
-      function copySummaryToClipboard() {
-        const rows = [['Sample', 'tp (min)', 'Mp (g/mol)', 'Mn (g/mol)', 'Mw (g/mol)', 'Mz (g/mol)', 'PDI (Mw/Mn)', 'Peak Height (uRIU)']];
+      function copyTableToClipboard() {
+        const lines = [['Sample', 'tp (min)', 'Mp (g/mol)', 'Mn (g/mol)', 'Mw (g/mol)', 'Mz (g/mol)', 'PDI (Mw/Mn)'].join('\t')];
         for (const item of state.processed) {
           const m = item.metrics;
-          if (m && m.Mn > 0) {
-            rows.push([
+          if (m) {
+            lines.push([
               item.sample.name,
               m.tp.toFixed(3),
               Math.round(m.Mp),
               Math.round(m.Mn),
               Math.round(m.Mw),
               Math.round(m.Mz),
-              m.PDI.toFixed(3),
-              m.peakHeight.toFixed(2)
-            ]);
+              m.PDI.toFixed(3)
+            ].join('\t'));
           }
         }
-        const tsv = rows.map(r => r.join('\t')).join('\n');
         const ta = document.createElement('textarea');
-        ta.value = tsv;
+        ta.value = lines.join('\n');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('분자량 요약표가 복사되었습니다. 엑셀이나 워드에 바로 붙여넣으세요!');
+          showToast('분자량 요약표가 클립보드에 복사되었습니다.');
         } catch (e) {
-          showToast('클립보드 복사에 실패했습니다.', true);
+          showToast('복사에 실패했습니다.', true);
         }
         document.body.removeChild(ta);
       }
 
-      function triggerDownload(blob, filename) {
-        const a = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, 200);
-      }
-
-      function getTimestampStr() {
-        const d = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
-      }
-
-      // --- Event Bindings ---
+      // --- Event Listeners ---
       function bindEvents() {
-        const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
+        const sidebarDrop = document.getElementById('dropZone');
+        const mainDrop = document.getElementById('workspaceDropArea');
 
-        dropZone.addEventListener('click', () => fileInput.click());
+        sidebarDrop.addEventListener('click', () => fileInput.click());
+        document.getElementById('btnEmptySelectFile').addEventListener('click', () => fileInput.click());
+
         fileInput.addEventListener('change', (e) => {
           handleFilesUpload(e.target.files);
           fileInput.value = '';
         });
 
-        dropZone.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          dropZone.classList.add('drag-active');
-        });
-        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-active'));
-        dropZone.addEventListener('drop', (e) => {
-          e.preventDefault();
-          dropZone.classList.remove('drag-active');
-          if (e.dataTransfer && e.dataTransfer.files) {
-            handleFilesUpload(e.dataTransfer.files);
-          }
+        [sidebarDrop, mainDrop].forEach(zone => {
+          zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            sidebarDrop.classList.add('drag-active');
+          });
+          zone.addEventListener('dragleave', () => {
+            sidebarDrop.classList.remove('drag-active');
+          });
+          zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            sidebarDrop.classList.remove('drag-active');
+            if (e.dataTransfer && e.dataTransfer.files) {
+              handleFilesUpload(e.dataTransfer.files);
+            }
+          });
         });
 
-        // Sample list delegation
+        // Sample list controls
         const sampleContainer = document.getElementById('sampleListContainer');
         sampleContainer.addEventListener('change', (e) => {
           const idx = parseInt(e.target.dataset.idx, 10);
           if (!Number.isFinite(idx) || !state.samples[idx]) return;
-          const action = e.target.dataset.action;
-          if (action === 'toggle-vis') {
+          const act = e.target.dataset.action;
+          if (act === 'toggle-vis') {
             state.samples[idx].visible = e.target.checked;
-            renderPublicationSVG();
-          } else if (action === 'pick-color') {
+            redrawPlotOnly();
+          } else if (act === 'pick-color') {
             state.samples[idx].color = e.target.value;
             renderMetricsTable();
-            renderPublicationSVG();
-          } else if (action === 'edit-name') {
-            state.samples[idx].name = e.target.value.trim() || `Sample ${idx + 1}`;
+            redrawPlotOnly();
+          } else if (act === 'edit-name') {
+            state.samples[idx].name = e.target.value.trim() || `Sample_${idx + 1}`;
             renderMetricsTable();
-            renderPublicationSVG();
+            redrawPlotOnly();
+          } else if (act === 'pick-dash') {
+            state.samples[idx].dash = e.target.value;
+            redrawPlotOnly();
           }
         });
 
@@ -1870,25 +2151,57 @@
           if (Number.isFinite(idx)) {
             state.samples.splice(idx, 1);
             renderSampleList();
-            recalculateAndRender();
+            recalculateAll();
           }
         });
 
         document.getElementById('btnClearSamples').addEventListener('click', () => {
           state.samples = [];
+          state.hoverPos = null;
           renderSampleList();
-          recalculateAndRender();
-          showToast('시료 목록을 모두 비웠습니다.');
+          recalculateAll();
+          showToast('업로드된 시료 목록을 모두 비웠습니다.');
         });
 
-        document.getElementById('btnLoadDemo').addEventListener('click', () => {
-          state.samples = [createDemoSample()];
-          renderSampleList();
-          recalculateAndRender();
-          showToast('YJ (P2VP) 기본 데모 데이터를 복원했습니다.');
+        // Analysis Window & Baseline Controls
+        document.getElementById('btnAutoFullWindow').addEventListener('click', () => {
+          if (state.samples.length === 0) return;
+          const minT = Math.min(...state.samples.map(s => s.points[0].t));
+          const maxT = Math.max(...state.samples.map(s => s.points[s.points.length - 1].t));
+          state.window.start = +minT.toFixed(3);
+          state.window.end = +maxT.toFixed(3);
+          document.getElementById('winStart').value = state.window.start;
+          document.getElementById('winEnd').value = state.window.end;
+          recalculateAll();
+          showToast(`데이터 전체 구간 (${state.window.start} ~ ${state.window.end} min)이 적용되었습니다.`);
         });
 
-        // Calibration Mode Tabs
+        ['winStart', 'winEnd', 'peakStart', 'peakEnd'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => {
+            const ws = parseFloat(document.getElementById('winStart').value);
+            const we = parseFloat(document.getElementById('winEnd').value);
+            if (Number.isFinite(ws)) state.window.start = ws;
+            if (Number.isFinite(we)) state.window.end = we;
+
+            const psRaw = document.getElementById('peakStart').value.trim();
+            const peRaw = document.getElementById('peakEnd').value.trim();
+            state.window.peakStart = psRaw === '' ? null : parseFloat(psRaw);
+            state.window.peakEnd = peRaw === '' ? null : parseFloat(peRaw);
+            recalculateAll();
+          });
+        });
+
+        document.getElementById('baselineMode').addEventListener('change', (e) => {
+          state.window.baselineMode = e.target.value;
+          recalculateAll();
+        });
+
+        document.getElementById('chkClipZero').addEventListener('change', (e) => {
+          state.window.clipZero = e.target.checked;
+          recalculateAll();
+        });
+
+        // Calibration Tabs
         const tabBtnEq = document.getElementById('tabBtnEq');
         const tabBtnFit = document.getElementById('tabBtnFit');
         const calTabEq = document.getElementById('calTabEquation');
@@ -1908,7 +2221,7 @@
           tabBtnEq.className = 'py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
         });
 
-        // Calibration Coefficients Inputs
+        // Calibration Inputs
         ['calC0', 'calC1', 'calC2', 'calC3', 'flowRateInput'].forEach(id => {
           document.getElementById(id).addEventListener('input', () => {
             state.cal.c0 = parseFloat(document.getElementById('calC0').value) || 0;
@@ -1916,21 +2229,20 @@
             state.cal.c2 = parseFloat(document.getElementById('calC2').value) || 0;
             state.cal.c3 = parseFloat(document.getElementById('calC3').value) || 0;
             state.cal.flowRate = Math.max(0.01, parseFloat(document.getElementById('flowRateInput').value) || 1.0);
-            recalculateAndRender();
+            recalculateAll();
           });
         });
 
         document.getElementById('calStdName').addEventListener('input', (e) => {
           state.cal.stdName = e.target.value.trim() || 'PS';
-          renderPublicationSVG();
+          redrawPlotOnly();
         });
 
         // Presets
         document.getElementById('presetSelect').addEventListener('change', (e) => {
-          applyPresetById(e.target.value);
-          showToast('선택한 검량선 프리셋을 적용했습니다.');
+          applyPreset(e.target.value);
+          showToast('검량선 프리셋을 불러왔습니다.');
         });
-
         document.getElementById('btnSavePreset').addEventListener('click', () => {
           document.getElementById('presetSaveRow').classList.remove('hidden');
           document.getElementById('presetNameInput').focus();
@@ -1941,10 +2253,10 @@
         document.getElementById('btnConfirmPresetSave').addEventListener('click', () => {
           const name = document.getElementById('presetNameInput').value.trim();
           if (!name) {
-            showToast('저장할 프리셋 이름을 입력해 주세요.', true);
+            showToast('프리셋 이름을 입력해 주세요.', true);
             return;
           }
-          const newPreset = {
+          const item = {
             id: 'usr_' + Date.now(),
             name,
             c0: state.cal.c0,
@@ -1955,221 +2267,276 @@
             flow: state.cal.flowRate,
             builtin: false
           };
-          const customOnly = state.presets.filter(p => !p.builtin);
-          customOnly.push(newPreset);
+          const userList = state.presets.filter(p => !p.builtin);
+          userList.push(item);
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+            localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(userList));
           } catch (e) {}
           loadPresets();
-          renderPresetSelect(newPreset.id);
+          renderPresetOptions(item.id);
           document.getElementById('presetNameInput').value = '';
           document.getElementById('presetSaveRow').classList.add('hidden');
-          showToast(`'${name}' 검량선 프리셋이 브라우저에 저장되었습니다.`);
+          showToast(`'${name}' 검량선이 저장되었습니다.`);
         });
 
         document.getElementById('btnDeletePreset').addEventListener('click', () => {
-          const selId = document.getElementById('presetSelect').value;
-          const target = state.presets.find(p => p.id === selId);
+          const id = document.getElementById('presetSelect').value;
+          const target = state.presets.find(p => p.id === id);
           if (!target || target.builtin) {
-            showToast('기본 내장 프리셋은 삭제할 수 없습니다.', true);
+            showToast('기본 제공 프리셋은 삭제할 수 없습니다.', true);
             return;
           }
-          const remaining = state.presets.filter(p => !p.builtin && p.id !== selId);
+          const userList = state.presets.filter(p => !p.builtin && p.id !== id);
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+            localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(userList));
           } catch (e) {}
           loadPresets();
-          applyPresetById(state.presets[0].id);
-          showToast(`'${target.name}' 프리셋을 삭제했습니다.`);
+          applyPreset(state.presets[0].id);
+          showToast(`'${target.name}' 프리셋이 삭제되었습니다.`);
         });
 
-        // Standard Peak Table Events
+        // Standard Fitting Table & Paste
         const stdBody = document.getElementById('stdTableBody');
         stdBody.addEventListener('input', (e) => {
           const idx = parseInt(e.target.dataset.idx, 10);
           const field = e.target.dataset.stdField;
-          if (Number.isFinite(idx) && state.stdPoints[idx] && field) {
-            state.stdPoints[idx][field] = parseFloat(e.target.value);
+          if (Number.isFinite(idx) && state.stdRows[idx] && field) {
+            state.stdRows[idx][field] = e.target.value;
           }
         });
         stdBody.addEventListener('click', (e) => {
-          const delBtn = e.target.closest('[data-std-del]');
-          if (!delBtn) return;
-          const idx = parseInt(delBtn.dataset.stdDel, 10);
+          const btn = e.target.closest('[data-std-del]');
+          if (!btn) return;
+          const idx = parseInt(btn.dataset.stdDel, 10);
           if (Number.isFinite(idx)) {
-            state.stdPoints.splice(idx, 1);
+            state.stdRows.splice(idx, 1);
+            if (state.stdRows.length === 0) state.stdRows.push({ rt: '', mp: '' });
             renderStdTable();
           }
         });
 
         document.getElementById('btnAddStdRow').addEventListener('click', () => {
-          state.stdPoints.push({ rt: 18.0, mp: 600 });
+          state.stdRows.push({ rt: '', mp: '' });
           renderStdTable();
         });
 
-        document.getElementById('btnApplyFit').addEventListener('click', () => {
+        document.getElementById('btnParseStdPaste').addEventListener('click', () => {
+          const raw = document.getElementById('stdPasteArea').value.trim();
+          if (!raw) {
+            showToast('붙여넣을 (RT, Mp) 텍스트를 먼저 입력해 주세요.', true);
+            return;
+          }
+          const lines = raw.split(/\r?\n/);
+          const parsedRows = [];
+          for (const line of lines) {
+            const cols = line.trim().split(/[\t,;]+|\s+/).filter(Boolean);
+            if (cols.length >= 2) {
+              const rt = parseFloat(cols[0]);
+              const mp = parseFloat(cols[1]);
+              if (Number.isFinite(rt) && Number.isFinite(mp) && mp > 0) {
+                parsedRows.push({ rt: String(rt), mp: String(mp) });
+              }
+            }
+          }
+          if (parsedRows.length === 0) {
+            showToast('유효한 숫자 쌍(RT, Mp)을 인식하지 못했습니다.', true);
+            return;
+          }
+          state.stdRows = parsedRows;
+          renderStdTable();
+          document.getElementById('stdPasteArea').value = '';
+          showToast(`${parsedRows.length}개의 표준시료 포인트를 표에 반영했습니다.`);
+        });
+
+        document.getElementById('btnCalcFit').addEventListener('click', () => {
           try {
-            const degree = parseInt(document.querySelector('input[name="fitOrder"]:checked').value, 10);
-            const res = fitCalibrationPolynomial(state.stdPoints, degree);
-            state.cal.c0 = +res.c0.toFixed(6);
-            state.cal.c1 = +res.c1.toFixed(6);
-            state.cal.c2 = degree === 3 ? +res.c2.toExponential(5) : 0;
-            state.cal.c3 = degree === 3 ? +res.c3.toExponential(5) : 0;
+            const order = parseInt(document.querySelector('input[name="fitOrder"]:checked').value, 10);
+            const res = computeStandardRegression(state.stdRows, order);
+            state.lastFittedCoeffs = res;
+            document.getElementById('btnApplyFitToCal').disabled = false;
 
-            document.getElementById('calC0').value = state.cal.c0;
-            document.getElementById('calC1').value = state.cal.c1;
-            document.getElementById('calC2').value = state.cal.c2;
-            document.getElementById('calC3').value = state.cal.c3;
+            let eqPreview = `C₀=${res.c0.toFixed(4)}, C₁=${res.c1.toFixed(5)}`;
+            if (order >= 2) eqPreview += `, C₂=${res.c2.toExponential(3)}`;
+            if (order >= 3) eqPreview += `, C₃=${res.c3.toExponential(3)}`;
 
-            document.getElementById('fitResultInfo').textContent =
-              `피팅 완료 (R² = ${res.r2.toFixed(5)}) → ${formatCalibrationFormulaPlain()}`;
-            recalculateAndRender();
-            showToast(`표준시료 ${degree}차 다항식 검량선이 적용되었습니다 (R²=${res.r2.toFixed(4)}).`);
+            document.getElementById('fitResultInfo').innerHTML =
+              `<span class="font-bold text-teal-800">[${res.order}차 회귀 완료 | n=${res.count}, R² = ${res.r2.toFixed(5)}]</span><br/>${escapeHtml(eqPreview)}`;
           } catch (err) {
+            state.lastFittedCoeffs = null;
+            document.getElementById('btnApplyFitToCal').disabled = true;
             showToast(err.message, true);
           }
         });
 
-        // Time Window & Baseline Controls
-        ['winStart', 'winEnd', 'peakStart', 'peakEnd'].forEach(id => {
-          document.getElementById(id).addEventListener('input', () => {
-            state.window.start = parseFloat(document.getElementById('winStart').value) || 0;
-            state.window.end = parseFloat(document.getElementById('winEnd').value) || 20;
-            state.window.peakStart = parseFloat(document.getElementById('peakStart').value) || state.window.start;
-            state.window.peakEnd = parseFloat(document.getElementById('peakEnd').value) || state.window.end;
-            recalculateAndRender();
-          });
+        document.getElementById('btnApplyFitToCal').addEventListener('click', () => {
+          if (!state.lastFittedCoeffs) return;
+          const r = state.lastFittedCoeffs;
+          state.cal.c0 = +r.c0.toFixed(6);
+          state.cal.c1 = +r.c1.toFixed(6);
+          state.cal.c2 = r.order >= 2 ? +r.c2.toExponential(5) : 0;
+          state.cal.c3 = r.order >= 3 ? +r.c3.toExponential(5) : 0;
+
+          document.getElementById('calC0').value = state.cal.c0;
+          document.getElementById('calC1').value = state.cal.c1;
+          document.getElementById('calC2').value = state.cal.c2;
+          document.getElementById('calC3').value = state.cal.c3;
+
+          tabBtnEq.click();
+          recalculateAll();
+          showToast(`표준시료 회귀식(R²=${r.r2.toFixed(4)})이 검량선에 적용되었습니다.`);
         });
 
-        document.getElementById('chkSamePeakWin').addEventListener('change', (e) => {
-          state.window.samePeak = e.target.checked;
-          document.getElementById('separatePeakWinBox').classList.toggle('hidden', e.target.checked);
-          recalculateAndRender();
-        });
-
-        document.getElementById('chkClipZero').addEventListener('change', (e) => {
-          state.window.clipZero = e.target.checked;
-          recalculateAndRender();
-        });
-
-        // Axis & Aesthetics Controls
+        // Axis & Graph Styling Controls
         document.getElementById('xAxisMode').addEventListener('change', (e) => {
           state.plot.xAxis = e.target.value;
-          // Clear manual X range when switching axis unit to avoid mismatched scale
           state.plot.xMin = null;
           state.plot.xMax = null;
           document.getElementById('xMinInput').value = '';
           document.getElementById('xMaxInput').value = '';
-          renderPublicationSVG();
+          redrawPlotOnly();
         });
 
         document.getElementById('yAxisMode').addEventListener('change', (e) => {
           state.plot.yAxis = e.target.value;
-          renderPublicationSVG();
+          state.plot.yMin = null;
+          state.plot.yMax = null;
+          document.getElementById('yMinInput').value = '';
+          document.getElementById('yMaxInput').value = '';
+          redrawPlotOnly();
         });
 
-        ['xMinInput', 'xMaxInput'].forEach(id => {
+        ['xMinInput', 'xMaxInput', 'yMinInput', 'yMaxInput'].forEach(id => {
           document.getElementById(id).addEventListener('input', () => {
-            const vMin = document.getElementById('xMinInput').value.trim();
-            const vMax = document.getElementById('xMaxInput').value.trim();
-            state.plot.xMin = vMin === '' ? null : parseFloat(vMin);
-            state.plot.xMax = vMax === '' ? null : parseFloat(vMax);
-            renderPublicationSVG();
+            const x0 = document.getElementById('xMinInput').value.trim();
+            const x1 = document.getElementById('xMaxInput').value.trim();
+            const y0 = document.getElementById('yMinInput').value.trim();
+            const y1 = document.getElementById('yMaxInput').value.trim();
+            state.plot.xMin = x0 === '' ? null : parseFloat(x0);
+            state.plot.xMax = x1 === '' ? null : parseFloat(x1);
+            state.plot.yMin = y0 === '' ? null : parseFloat(y0);
+            state.plot.yMax = y1 === '' ? null : parseFloat(y1);
+            redrawPlotOnly();
           });
         });
 
         document.getElementById('chkReverseX').addEventListener('change', (e) => {
           state.plot.reverseX = e.target.checked;
-          renderPublicationSVG();
+          redrawPlotOnly();
+        });
+
+        document.getElementById('selFontFamily').addEventListener('change', (e) => {
+          state.plot.fontFamily = e.target.value;
+          redrawPlotOnly();
+        });
+
+        document.getElementById('selFontSize').addEventListener('change', (e) => {
+          state.plot.fontSize = parseInt(e.target.value, 10);
+          redrawPlotOnly();
         });
 
         document.getElementById('rngLineWidth').addEventListener('input', (e) => {
           state.plot.lineWidth = parseFloat(e.target.value);
           document.getElementById('lblLineWidth').textContent = `${state.plot.lineWidth.toFixed(1)} pt`;
-          renderPublicationSVG();
-        });
-
-        document.getElementById('rngFillAlpha').addEventListener('input', (e) => {
-          state.plot.fillAlpha = parseFloat(e.target.value);
-          document.getElementById('lblFillAlpha').textContent = `${Math.round(state.plot.fillAlpha * 100)}%`;
-          renderPublicationSVG();
-        });
-
-        document.getElementById('selFontSize').addEventListener('change', (e) => {
-          state.plot.fontSize = parseInt(e.target.value, 10);
-          renderPublicationSVG();
+          redrawPlotOnly();
         });
 
         document.getElementById('selLegendPos').addEventListener('change', (e) => {
           state.plot.legendPos = e.target.value;
-          renderPublicationSVG();
+          redrawPlotOnly();
         });
 
         document.getElementById('chkShowGrid').addEventListener('change', (e) => {
           state.plot.showGrid = e.target.checked;
-          renderPublicationSVG();
+          redrawPlotOnly();
+        });
+
+        document.getElementById('chkAreaFill').addEventListener('change', (e) => {
+          state.plot.areaFill = e.target.checked;
+          redrawPlotOnly();
         });
 
         document.getElementById('chkShowMnMwLines').addEventListener('change', (e) => {
           state.plot.showMnMwLines = e.target.checked;
-          renderPublicationSVG();
+          redrawPlotOnly();
         });
 
-        document.getElementById('chkShowInfoBox').addEventListener('change', (e) => {
-          state.plot.showInfoBox = e.target.checked;
-          renderPublicationSVG();
-        });
-
-        ['customTitle', 'customXLabel', 'customYLabel'].forEach(id => {
+        ['customXLabel', 'customYLabel'].forEach(id => {
           document.getElementById(id).addEventListener('input', (e) => {
             state.plot[id] = e.target.value;
-            renderPublicationSVG();
+            redrawPlotOnly();
           });
         });
 
-        // Interactive Hover Readout on SVG
-        const svgEl = document.getElementById('gpcSvg');
+        // Interactive Hover Crosshair on Canvas
+        const canvas = document.getElementById('gpcCanvas');
         const tooltip = document.getElementById('hoverTooltip');
-        svgEl.addEventListener('mousemove', (e) => {
-          if (!currentPlotTransform) return;
-          const rect = svgEl.getBoundingClientRect();
-          const svgX = ((e.clientX - rect.left) / rect.width) * 920;
-          const svgY = ((e.clientY - rect.top) / rect.height) * 540;
-          const { margin, pw, ph, dataXMin, dataXMax, yMin, yMax, revX, xMode } = currentPlotTransform;
 
-          if (svgX < margin.left || svgX > margin.left + pw || svgY < margin.top || svgY > margin.top + ph) {
+        canvas.addEventListener('mousemove', (e) => {
+          if (!latestLayout || state.samples.length === 0) return;
+          const rect = canvas.getBoundingClientRect();
+          const cx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+          const cy = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+          const { margin, pw, ph, unmapX, unmapY, xMode, series } = latestLayout;
+
+          if (cx < margin.left || cx > margin.left + pw || cy < margin.top || cy > margin.top + ph) {
+            state.hoverPos = null;
             tooltip.classList.add('hidden');
+            drawChartOnCanvas(canvas, null, false);
             return;
           }
 
-          const normX = revX ? 1 - (svgX - margin.left) / pw : (svgX - margin.left) / pw;
-          const valX = dataXMin + normX * (dataXMax - dataXMin);
-          const valY = yMin + (1 - (svgY - margin.top) / ph) * (yMax - yMin);
+          state.hoverPos = { canvasX: cx, canvasY: cy };
+          const xVal = unmapX(cx);
+          const yVal = unmapY(cy);
 
-          let xText = '';
-          if (xMode === 'mw_log') {
-            const mw = Math.pow(10, valX);
-            xText = `M ≈ ${Math.round(mw).toLocaleString()} g/mol (logM=${valX.toFixed(2)})`;
-          } else if (xMode === 'log_mw') {
-            xText = `log₁₀M = ${valX.toFixed(3)} (M ≈ ${Math.round(Math.pow(10, valX)).toLocaleString()})`;
-          } else if (xMode === 'rt') {
-            xText = `RT = ${valX.toFixed(3)} min`;
-          } else {
-            xText = `EV = ${valX.toFixed(3)} mL`;
+          // Find closest slice on first visible curve to show exact RT & MW simultaneously
+          let nearestSlice = null;
+          if (series.length > 0 && series[0].pts.length > 0) {
+            let bestDist = Infinity;
+            for (const p of series[0].pts) {
+              const d = Math.abs(p.x - xVal);
+              if (d < bestDist) {
+                bestDist = d;
+                nearestSlice = p.slice;
+              }
+            }
           }
 
-          tooltip.textContent = `${xText} | Y = ${valY.toFixed(3)}`;
+          let infoHtml = '';
+          if (nearestSlice) {
+            infoHtml = `RT: ${nearestSlice.t.toFixed(3)} min | EV: ${nearestSlice.ev.toFixed(2)} mL<br/>` +
+                       `M: ${Math.round(nearestSlice.M).toLocaleString()} g/mol (log₁₀M: ${nearestSlice.logM.toFixed(2)})<br/>` +
+                       `Y: ${yVal.toFixed(4)}`;
+          } else {
+            const xDisp = xMode === 'mw_log' ? `${Math.round(Math.pow(10, xVal)).toLocaleString()} g/mol` : xVal.toFixed(3);
+            infoHtml = `X: ${xDisp} | Y: ${yVal.toFixed(4)}`;
+          }
+
+          tooltip.innerHTML = infoHtml;
           tooltip.classList.remove('hidden');
+          drawChartOnCanvas(canvas, null, true);
         });
-        svgEl.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+
+        canvas.addEventListener('mouseleave', () => {
+          state.hoverPos = null;
+          tooltip.classList.add('hidden');
+          if (state.samples.length > 0) {
+            drawChartOnCanvas(canvas, null, false);
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.samples.length > 0) {
+            drawChartOnCanvas(canvas, null, false);
+          }
+        });
 
         // Export Buttons
-        document.getElementById('btnExportPNG300').addEventListener('click', () => exportGraphPNG(300));
-        document.getElementById('btnExportPNG600').addEventListener('click', () => exportGraphPNG(600));
-        document.getElementById('btnExportSVG').addEventListener('click', exportGraphSVG);
-        document.getElementById('btnExportExcel').addEventListener('click', exportConvertedExcel);
-        document.getElementById('btnExportCSV').addEventListener('click', exportConvertedCSV);
-        document.getElementById('btnCopyTable').addEventListener('click', copySummaryToClipboard);
+        document.getElementById('btnExportPNG300').addEventListener('click', () => exportPNG(300));
+        document.getElementById('btnExportPNG600').addEventListener('click', () => exportPNG(600));
+        document.getElementById('btnExportSVG').addEventListener('click', exportSVG);
+        document.getElementById('btnExportExcel').addEventListener('click', exportExcelWorkbook);
+        document.getElementById('btnCopyTable').addEventListener('click', copyTableToClipboard);
 
         // Help Modal
         const helpModal = document.getElementById('helpModal');
@@ -2189,14 +2556,13 @@
         });
       }
 
-      // --- Initialize App on Load ---
+      // --- Startup Initialization (Strictly Clean State) ---
       window.addEventListener('DOMContentLoaded', () => {
         loadPresets();
         renderStdTable();
-        state.samples = [createDemoSample()];
         renderSampleList();
         bindEvents();
-        recalculateAndRender();
+        syncWorkspaceAndButtons();
       });
     })();
   </script>
